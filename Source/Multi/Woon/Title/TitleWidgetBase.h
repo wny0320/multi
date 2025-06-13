@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "TitleWidgetBase.generated.h"
 
+class UEditableTextBox;
 class UButton;
 /**
  * 
@@ -32,6 +33,9 @@ public:
 
 	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<UButton> QuitButton;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UEditableTextBox> NicknameTextBox;
 
 	virtual void NativeConstruct() override;
 

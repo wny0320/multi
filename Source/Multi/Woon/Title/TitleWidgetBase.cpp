@@ -3,6 +3,9 @@
 
 #include "TitleWidgetBase.h"
 #include "Components/Button.h"
+#include "Components/EditableTextBox.h"
+#include "../MyGameInstance.h"
+#include "Kismet/GameplayStatics.h"
 
 void UTitleWidgetBase::NativeConstruct()
 {
@@ -36,7 +39,14 @@ void UTitleWidgetBase::NativeConstruct()
 
 void UTitleWidgetBase::HostGame()
 {
-
+	UMyGameInstance* GI = Cast<UMyGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	if (NicknameTextBox)
+	{
+		if (GI)
+		{
+			GI->UserNickname = NicknameTextBox->GetText().ToString();
+		}
+	}
 }
 
 void UTitleWidgetBase::JoinGame()
