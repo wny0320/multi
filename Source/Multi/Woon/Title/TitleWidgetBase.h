@@ -1,0 +1,55 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "TitleWidgetBase.generated.h"
+
+class UButton;
+/**
+ * 
+ */
+UCLASS()
+class MULTI_API UTitleWidgetBase : public UUserWidget
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UButton> HostButton;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UButton> JoinButton;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UButton> SingleButton;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UButton> TutorialButton;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UButton> SettingButton;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UButton> QuitButton;
+
+	virtual void NativeConstruct() override;
+
+	UFUNCTION()
+	void HostGame();
+
+	UFUNCTION()
+	void JoinGame();
+
+	UFUNCTION()
+	void SinglePlayer();
+
+	UFUNCTION()
+	void Tutorial();
+	
+	UFUNCTION()
+	void Settings();
+	
+	UFUNCTION()
+	void QuitGame();
+};
