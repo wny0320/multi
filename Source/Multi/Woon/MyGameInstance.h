@@ -16,4 +16,10 @@ class MULTI_API UMyGameInstance : public UGameInstance
 public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Data")
 	FString UserNickname;
+
+	UFUNCTION()
+	void SetUserNickname(FString Nickname);
+
+	UFUNCTION()
+	FString GetUserNickname();
 };

@@ -5,6 +5,8 @@
 #include "Components/Button.h"
 #include "Components/EditableTextBox.h"
 #include "../MyGameInstance.h"
+#include "Components/Border.h"
+#include "TitlePlayerController.h"
 #include "Kismet/GameplayStatics.h"
 
 void UTitleWidgetBase::NativeConstruct()
@@ -35,23 +37,36 @@ void UTitleWidgetBase::NativeConstruct()
 	{
 		QuitButton->OnClicked.AddDynamic(this, &UTitleWidgetBase::QuitGame);
 	}
+	if (SetNickNameBorder)
+	{
+		SetNickNameBorder->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	if (NicknameConfirmButton)
+	{
+		NicknameConfirmButton->OnClicked.AddDynamic(this, &UTitleWidgetBase::NicknameConfirm);
+	}
+	if (NicknameCancelButton)
+	{
+		NicknameCancelButton->OnClicked.AddDynamic(this, &UTitleWidgetBase::NicknameCancel);
+	}
 }
 
 void UTitleWidgetBase::HostGame()
 {
-	UMyGameInstance* GI = Cast<UMyGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	if (NicknameTextBox)
+	if (SetNickNameBorder)
 	{
-		if (GI)
-		{
-			GI->UserNickname = NicknameTextBox->GetText().ToString();
-		}
+		SetNickNameBorder->SetVisibility(ESlateVisibility::Visible);
+		bIsHostFlag = true;
 	}
 }
 
 void UTitleWidgetBase::JoinGame()
 {
-
+	if (SetNickNameBorder)
+	{
+		SetNickNameBorder->SetVisibility(ESlateVisibility::Visible);
+		bIsHostFlag = false;
+	}
 }
 
 void UTitleWidgetBase::SinglePlayer()
@@ -72,4 +87,47 @@ void UTitleWidgetBase::Settings()
 void UTitleWidgetBase::QuitGame()
 {
 
+}
+
+void UTitleWidgetBase::NicknameConfirm()
+{
+	if (IsValid(SetNickNameBorder))
+	{
+		UMyGameInstance* GI = Cast<UMyGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+		if (IsValid(NicknameTextBox))
+		{
+			if (NicknameTextBox->GetText().IsEmpty())
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Nickname Text Is Empty"));
+				return;
+			}
+			if (IsValid(GI))
+			{
+				if (bIsHostFlag == true)
+				{
+					UE_LOG(LogTemp, Warning, TEXT("Host"));
+					GI->UserNickname = NicknameTextBox->GetText().ToString();
+					UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("W_LobbyMap")), true, TEXT("listen"));
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("Connect"));
+					GI->UserNickname = NicknameTextBox->GetText().ToString();
+					UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("127.0.0.1")));
+				}
+			}
+		}
+	}
+}
+
+void UTitleWidgetBase::NicknameCancel()
+{
+	if (SetNickNameBorder)
+	{
+		if (NicknameTextBox)
+		{
+			NicknameTextBox->SetText(FText());
+		}
+		SetNickNameBorder->SetVisibility(ESlateVisibility::Collapsed);
+	}
 }

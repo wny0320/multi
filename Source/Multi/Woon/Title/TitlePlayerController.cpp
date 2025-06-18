@@ -4,9 +4,9 @@
 #include "TitlePlayerController.h"
 #include "TitleWidgetBase.h"
 
-void ATitlePlayerController::BeginPlay()
+void ATitlePlayerController::OnPossess(APawn* aPawn)
 {
-	Super::BeginPlay();
+	Super::OnPossess(aPawn);
 
 	if (IsValid(TitleWidgetClass))
 	{
@@ -14,6 +14,8 @@ void ATitlePlayerController::BeginPlay()
 		if (IsValid(TitleWidgetInstance))
 		{
 			TitleWidgetInstance->AddToViewport();
+			SetInputMode(FInputModeUIOnly());
+			bShowMouseCursor = true;
 		}
 	}
 }

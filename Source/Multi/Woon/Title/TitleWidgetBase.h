@@ -8,6 +8,7 @@
 
 class UEditableTextBox;
 class UButton;
+class UBorder;
 /**
  * 
  */
@@ -37,6 +38,18 @@ public:
 	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<UEditableTextBox> NicknameTextBox;
 
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UButton> NicknameConfirmButton;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UButton> NicknameCancelButton;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UBorder> SetNickNameBorder;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Data")
+	uint8 bIsHostFlag : 1 = false;
+
 	virtual void NativeConstruct() override;
 
 	UFUNCTION()
@@ -56,4 +69,10 @@ public:
 	
 	UFUNCTION()
 	void QuitGame();
+
+	UFUNCTION()
+	void NicknameConfirm();
+
+	UFUNCTION()
+	void NicknameCancel();
 };

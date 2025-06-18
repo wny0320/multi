@@ -3,3 +3,12 @@
 
 #include "MyGameInstance.h"
 
+void UMyGameInstance::SetUserNickname(FString Nickname)
+{
+	UserNickname = Nickname;
+}
+
+FString UMyGameInstance::GetUserNickname()
+{
+	return UserNickname;
+}
