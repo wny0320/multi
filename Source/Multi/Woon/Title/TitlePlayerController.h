@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "TitlePlayerController.generated.h"
 
+class UTitleWidgetBase;
 /**
  * 
  */
@@ -14,4 +15,13 @@ class MULTI_API ATitlePlayerController : public APlayerController
 {
 	GENERATED_BODY()
 	
+public:
+	UPROPERTY(EditAnywhere, Category = "Data", BlueprintReadWrite)
+	TSubclassOf<UUserWidget> TitleWidgetClass;
+
+	UPROPERTY(EditAnywhere, Category = "Data", BlueprintReadWrite)
+	UUserWidget* TitleWidgetInstance;
+
+
+	virtual void BeginPlay() override;
 };
