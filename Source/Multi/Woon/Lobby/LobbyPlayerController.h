@@ -18,6 +18,5 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void C2S_SetUserNickname(const FString& Nickname);
-	void C2S_SetUserNickname_Implementation(const FString& Nickname);
-	
+	void C2S_SetUserNickname_Implementation(const FString& Nickname);	
 };

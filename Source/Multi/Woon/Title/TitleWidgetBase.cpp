@@ -113,7 +113,8 @@ void UTitleWidgetBase::NicknameConfirm()
 				{
 					UE_LOG(LogTemp, Warning, TEXT("Connect"));
 					GI->UserNickname = NicknameTextBox->GetText().ToString();
-					UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("127.0.0.1")));
+					FString OptionsString = FString::Printf(TEXT("?Nickname=%s"), *GI->UserNickname);
+					UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("127.0.0.1")), true, OptionsString);
 				}
 			}
 		}

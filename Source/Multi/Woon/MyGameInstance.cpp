@@ -2,6 +2,8 @@
 
 
 #include "MyGameInstance.h"
+#include "Engine/Engine.h"
+#include "Kismet/GameplayStatics.h"
 
 void UMyGameInstance::SetUserNickname(FString Nickname)
 {
@@ -11,4 +13,22 @@ void UMyGameInstance::SetUserNickname(FString Nickname)
 FString UMyGameInstance::GetUserNickname()
 {
 	return UserNickname;
+}
+
+void UMyGameInstance::OnNetworkFailureHandler(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type FailureType, const FString& ErrorString)
+{
+	FString Options = FString::Printf(TEXT("?ErrorString=%s"), *ErrorString);
+
+	LastErrorMessage = ErrorString;
+	bIsNetworkError = true;
+}
+
+void UMyGameInstance::Init()
+{
+	Super::Init();
+
+	if (GEngine)
+	{
+		GEngine->OnNetworkFailure().AddUObject(this, &UMyGameInstance::OnNetworkFailureHandler);
+	}
 }

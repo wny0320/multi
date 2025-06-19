@@ -3,10 +3,12 @@
 
 #include "TitlePlayerController.h"
 #include "TitleWidgetBase.h"
+#include "../MyGameInstance.h"
+#include "../ErrorWidgetBase.h"
 
-void ATitlePlayerController::OnPossess(APawn* aPawn)
+void ATitlePlayerController::BeginPlay()
 {
-	Super::OnPossess(aPawn);
+	Super::BeginPlay();
 
 	if (IsValid(TitleWidgetClass))
 	{
@@ -16,6 +18,23 @@ void ATitlePlayerController::OnPossess(APawn* aPawn)
 			TitleWidgetInstance->AddToViewport();
 			SetInputMode(FInputModeUIOnly());
 			bShowMouseCursor = true;
+		}
+		UMyGameInstance* GI = GetGameInstance<UMyGameInstance>();
+		if (GI && GI->bIsNetworkError)
+		{
+			//Local pointer Var is danger
+			//Because Garbage Collector Targeted this Var
+			//It is possible that Widget be deleted immediatly
+			//UUserWidget* ErrorWidgetInstance = CreateWidget(this, GI->ErrorWidgetClass, TEXT("ErrorWidgetClass"));
+			if (GI->ErrorWidgetClass)
+			{
+				ErrorWidgetInstance = CreateWidget(this, GI->ErrorWidgetClass, TEXT("ErrorWidgetClass"));
+				ErrorWidgetInstance->AddToViewport(100);
+				Cast<UErrorWidgetBase>(ErrorWidgetInstance)->SetErrorText(GI->LastErrorMessage);
+
+				GI->bIsNetworkError = false;
+				GI->LastErrorMessage.Empty();
+			}
 		}
 	}
 }

@@ -22,6 +22,8 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Data", BlueprintReadWrite)
 	UUserWidget* TitleWidgetInstance;
 
+	UPROPERTY(EditAnywhere, Category = "Data", BlueprintReadWrite)
+	UUserWidget* ErrorWidgetInstance;
 
-	virtual void OnPossess(APawn* aPawn) override;
+	virtual void BeginPlay() override;
 };
