@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "WCharacter.h"
 #include "WMonster.generated.h"
@@ -24,7 +24,7 @@ public:
 	UCapsuleComponent* MonsterCollision;
 
 	UPROPERTY(EditAnywhere, Category = "Monster", BlueprintReadWrite)
-	UStaticMeshComponent* MonsterMesh;
+	USkeletalMeshComponent* MonsterMesh;
 
 protected:
 	// Called when the game starts or when spawned

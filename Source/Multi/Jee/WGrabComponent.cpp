@@ -99,7 +99,7 @@ void UWGrabComponent::TraceforGrabTarget()
     FVector Start = Char->Camera->GetComponentLocation();
     FVector End = Start + Char->Camera->GetForwardVector() * PlayerStat->CurStat.CurCatchRange;
 
-    DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 1.0f, 0, 2.0f);
+    DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 1.0f, 0, 0.2f);
 
     FHitResult Hit;
     FCollisionObjectQueryParams TargetParam;

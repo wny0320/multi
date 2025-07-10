@@ -21,7 +21,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "CurStat", BlueprintReadWrite)
 	int CurJumpCount = 0;
 	UPROPERTY(EditAnywhere, Category = "CurStat", BlueprintReadWrite)
-	float CurCatchRange = 1500.0f;
+	float CurCatchRange = 500.0f;
 
 	FST_PlayerCurStat()
 	{

@@ -18,7 +18,7 @@ AWMonster::AWMonster()
 	MonsterCollision->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
 	MonsterCollision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
 
-	MonsterMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MonsterMesh"));
+	MonsterMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("MonsterMesh"));
 	MonsterMesh->SetupAttachment(RootComponent);
 }
 

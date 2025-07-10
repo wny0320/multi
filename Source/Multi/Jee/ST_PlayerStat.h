@@ -26,5 +26,5 @@ public:
     float Speed = 300.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stat")
-    float CatchRange = 1500.0f;
+    float CatchRange = 500.0f;
 };

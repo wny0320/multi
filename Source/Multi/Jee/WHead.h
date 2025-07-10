@@ -21,7 +21,7 @@ public:
 	UStaticMeshComponent* Head;
 
 	UPROPERTY()
-	UWGrabTargetComponent* GrabbedActor;
+	UWGrabTargetComponent* GrabbedTargetActor;
 
 protected:
 	// Called when the game starts or when spawned

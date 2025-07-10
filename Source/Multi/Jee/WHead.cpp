@@ -21,7 +21,7 @@ AWHead::AWHead()
 	SetReplicates(true);
 	SetReplicateMovement(true);
 
-	GrabbedActor = CreateDefaultSubobject<UWGrabTargetComponent>(TEXT("GrabbedActor"));
+	GrabbedTargetActor = CreateDefaultSubobject<UWGrabTargetComponent>(TEXT("GrabbedTargetActor"));
 }
 
 // Called when the game starts or when spawned
