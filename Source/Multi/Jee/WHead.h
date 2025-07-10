@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Net/UnrealNetwork.h"
 #include "Components/StaticMeshComponent.h"
 #include "WGrabTargetComponent.h"
 #include "WHead.generated.h"
@@ -22,6 +23,11 @@ public:
 
 	UPROPERTY()
 	UWGrabTargetComponent* GrabbedTargetActor;
+
+	UPROPERTY(Replicated)
+	AController* DeadPlayerController;
+
+	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const;
 
 protected:
 	// Called when the game starts or when spawned

@@ -2,6 +2,7 @@
 #define Grabbable ECC_GameTraceChannel1
 
 #include "WHead.h"
+#include "Net/UnrealNetwork.h"
 
 // Sets default values
 AWHead::AWHead()
@@ -22,6 +23,13 @@ AWHead::AWHead()
 	SetReplicateMovement(true);
 
 	GrabbedTargetActor = CreateDefaultSubobject<UWGrabTargetComponent>(TEXT("GrabbedTargetActor"));
+}
+
+void AWHead::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AWHead, DeadPlayerController);
 }
 
 // Called when the game starts or when spawned

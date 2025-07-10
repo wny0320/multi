@@ -23,6 +23,14 @@ AWCharacter::AWCharacter()
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Spring);
 
+	DeathSpring = CreateDefaultSubobject<USpringArmComponent>(TEXT("DeathSpring"));
+	DeathSpring->TargetArmLength = 1000.0f;
+	DeathSpring->SetupAttachment(GetMesh());
+	DeathSpring->bUsePawnControlRotation = true;
+
+	DeathCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("DeathCamera"));
+	DeathCamera->SetupAttachment(DeathSpring);
+
 	GrabComponent = CreateDefaultSubobject<UWGrabComponent>(TEXT("GrabComponent"));
 	AddOwnedComponent(GrabComponent);
 	GrabComponent->PlayerStat = PlayerStat;
@@ -230,30 +238,39 @@ void AWCharacter::HandleExtractInput(bool bIsExtract)
 
 void AWCharacter::HandleDeath()
 {
+	if (!HasAuthority()) return;
+
 	IsDying = true;
+	bIsDead = true; //  RepNotify 발동 트리거
+
+	GetMesh()->SetVisibility(false, true);
 
 	GetCharacterMovement()->DisableMovement();
+
 	AController* PC = GetController();
 	if (PC)
 	{
 		PC->SetIgnoreMoveInput(true);
 		PC->SetIgnoreLookInput(true);
 	}
+	Camera->Deactivate();
+	DeathCamera->Activate();
 
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-	UE_LOG(LogTemp, Warning, TEXT("플레이어 사망"));
 
 	if (Head)
 	{
 		FVector SpawnLocation = GetActorLocation() + FVector(0, 0, 100);
 		FActorSpawnParameters Params;
 		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-		GetWorld()->SpawnActor<AActor>(Head, SpawnLocation, FRotator::ZeroRotator, Params);
-		UE_LOG(LogTemp, Warning, TEXT("Head 액터가 스폰되었습니다."));
-	}
 
-	// Respawn Function 넣기
+		AActor* SpawnedHead = GetWorld()->SpawnActor<AActor>(Head, SpawnLocation, FRotator::ZeroRotator, Params);
+
+		if (AWHead* SpawnHead = Cast<AWHead>(SpawnedHead))
+		{
+			SpawnHead->DeadPlayerController = GetController();
+		}
+	}
 }
 
 /*-----------------------------------------------------------------------------
@@ -333,6 +350,20 @@ void AWCharacter::OnRep_IsCrouching()
 	}
 }
 
+void AWCharacter::OnRep_IsDead()
+{
+	if (bIsDead)
+	{
+		GetMesh()->SetVisibility(false, true); // Mesh + 자식 숨기기
+		
+		if (IsLocallyControlled() && DeathCamera && Camera)
+		{
+			Camera->Deactivate();
+			DeathCamera->Activate();
+		}
+	}
+}
+
 
 void AWCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -340,10 +371,13 @@ void AWCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 
 	DOREPLIFETIME(AWCharacter, IsCrouching);
 	DOREPLIFETIME(AWCharacter, IsHiding);
+	DOREPLIFETIME(AWCharacter, bIsDead);
 }
 
 void AWCharacter::OnHitByMonster(float Damage)
 {
+	if (!HasAuthority()) return;
+
 	if (PlayerStat)
 	{
 		PlayerStat->DecreaseHP(Damage);

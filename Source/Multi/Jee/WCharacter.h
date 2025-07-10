@@ -51,6 +51,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "State")
 	bool IsDying;
 
+	UPROPERTY(ReplicatedUsing = OnRep_IsDead)
+	bool bIsDead;
+
 
 
 	UPROPERTY(EditAnywhere, Category = "Stat")
@@ -64,7 +67,7 @@ public:
 	UPROPERTY()
 	AWPlayerState* PlayerStat;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Drop")
+	UPROPERTY(EditAnywhere, Category = "Respawn")
 	TSubclassOf<AActor> Head;
 
 	bool bHasSetPlayerStat = false;
@@ -113,6 +116,12 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Camera", BlueprintReadWrite)
 	UCameraComponent* Camera;
 
+	UPROPERTY(EditAnywhere, Category = "DeathSpring", BlueprintReadWrite)
+	USpringArmComponent* DeathSpring;
+
+	UPROPERTY(EditAnywhere, Category = "DeathCamera", BlueprintReadWrite)
+	UCameraComponent* DeathCamera;
+
 	UPROPERTY(EditAnywhere, Category = "Grab", BlueprintReadWrite)
 	class UWGrabComponent* GrabComponent;
 
@@ -137,6 +146,9 @@ public:
 
 	UFUNCTION()
 	void OnRep_IsCrouching();
+
+	UFUNCTION()
+	void OnRep_IsDead();
 
 	void OnRep_PlayerState();
 
