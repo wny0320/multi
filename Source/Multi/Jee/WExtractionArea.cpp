@@ -12,16 +12,17 @@ AWExtractionArea::AWExtractionArea()
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
+	AreaBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
+	RootComponent = AreaBody;
+
 	BoxCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("Collision"));
-	RootComponent = BoxCollision;
+	BoxCollision->SetupAttachment(RootComponent);
 	BoxCollision->SetBoxExtent(FVector(85.0f, 85.0f, 60.0f));
 	BoxCollision->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	BoxCollision->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Overlap);
 	BoxCollision->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Overlap);
 	BoxCollision->SetGenerateOverlapEvents(true);
 
-	AreaBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
-	AreaBody->SetupAttachment(RootComponent);
 
 	AreaScreen = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Wall"));
 	AreaScreen->SetupAttachment(AreaBody);
