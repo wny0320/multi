@@ -37,9 +37,7 @@ void AWItem::BeginPlay()
 {
 	Super::BeginPlay();
 
-	UE_LOG(LogTemp, Warning, TEXT("[Item] Collision Enabled: %d"), (int32)Mesh->GetCollisionEnabled());
-	UE_LOG(LogTemp, Warning, TEXT("[Item] ECC_Visibility Response: %d"), (int32)Mesh->GetCollisionResponseToChannel(ECC_Visibility));
-	
+		
 	if (DT_Item)
 	{
 		FST_ItemStat* FoundStat = DT_Item->FindRow<FST_ItemStat>(ItemName, TEXT("Base"));
@@ -51,15 +49,8 @@ void AWItem::BeginPlay()
 			CurStat.CurPrice = Stat.Price * RandomRate;
 			CurStat.CurWeight = Stat.Weight;
 		}
-		else
-		{
-			UE_LOG(LogTemp, Warning, TEXT("ItemStat not found for Name : %s"), *ItemName.ToString());
-		}
 	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("DT_Item is not set!"));
-	}
+
 }
 
 // Called every frame

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Components/StaticMeshComponent.h"
+#include "WGrabTargetComponent.h"
 #include "WHead.generated.h"
 
 UCLASS()
@@ -18,6 +19,9 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Head", BlueprintReadWrite)
 	UStaticMeshComponent* Head;
+
+	UPROPERTY()
+	UWGrabTargetComponent* GrabbedActor;
 
 protected:
 	// Called when the game starts or when spawned
