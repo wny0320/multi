@@ -36,7 +36,6 @@ void AWExtractionArea::BeginPlay()
 	if (BoxCollision)
 	{
 		BoxCollision->OnComponentBeginOverlap.AddDynamic(this, &AWExtractionArea::OnOverlapBegin);
-		UE_LOG(LogTemp, Warning, TEXT("BindingComplete"));
 	}
 	DrawDebugBox(GetWorld(), GetActorLocation(), BoxCollision->GetScaledBoxExtent(), FColor::Red, true, 10.0f);
 }
@@ -62,12 +61,16 @@ void AWExtractionArea::OnOverlapBegin(
 
 	if (AWItem* Item = Cast<AWItem>(OtherActor))
 	{
+		UE_LOG(LogTemp, Warning, TEXT("Item Cast Completed!"));
 		if (UWCanBeSoldComponent* SellComp = Item->FindComponentByClass<UWCanBeSoldComponent>())
 		{
+			UE_LOG(LogTemp, Warning, TEXT("CanBeSoldComponent Find Completed!"));
 			if (SellComp->bCanBeSold && !StoredItems.Contains(Item))
 			{
 				StoredItems.Add(Item);
+				UE_LOG(LogTemp, Warning, TEXT("StoredItems Save Completed!"));
 				TotalStoredPrice += Item->CurStat.CurPrice;
+				UE_LOG(LogTemp, Warning, TEXT("TotalStoredPrice in Completed!"));
 
 				UE_LOG(LogTemp, Warning, TEXT("ItemName %s / CurPrice : %.0f / TotalStoredPrice : %.0f"),
 						*Item->ItemName.ToString(), Item->CurStat.CurPrice, TotalStoredPrice);
