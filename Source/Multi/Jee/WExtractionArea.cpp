@@ -1,0 +1,97 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "WExtractionArea.h"
+#include "WItem.h"
+#include "WGameState.h"
+#include "WExtractComponent.h"
+
+// Sets default values
+AWExtractionArea::AWExtractionArea()
+{
+ 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+	BoxCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("Collision"));
+	RootComponent = BoxCollision;
+	BoxCollision->SetBoxExtent(FVector(85.0f, 85.0f, 60.0f));
+	BoxCollision->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	BoxCollision->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Overlap);
+	BoxCollision->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Overlap);
+	BoxCollision->SetGenerateOverlapEvents(true);
+
+	AreaBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
+	AreaBody->SetupAttachment(RootComponent);
+
+	AreaScreen = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Wall"));
+	AreaScreen->SetupAttachment(AreaBody);
+}
+
+// Called when the game starts or when spawned
+void AWExtractionArea::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (BoxCollision)
+	{
+		BoxCollision->OnComponentBeginOverlap.AddDynamic(this, &AWExtractionArea::OnOverlapBegin);
+		UE_LOG(LogTemp, Warning, TEXT("BindingComplete"));
+	}
+	DrawDebugBox(GetWorld(), GetActorLocation(), BoxCollision->GetScaledBoxExtent(), FColor::Red, true, 10.0f);
+}
+
+// Called every frame
+void AWExtractionArea::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+}
+
+void AWExtractionArea::OnOverlapBegin(
+	UPrimitiveComponent* OverlappedComp, 
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, 
+	int32 OtherBodyIndex,
+	bool bFromSweep, 
+	const FHitResult& SweepResult
+)
+{
+	UE_LOG(LogTemp, Error, TEXT("Overlap On!"));
+	if (!HasAuthority()) return;
+
+	if (AWItem* Item = Cast<AWItem>(OtherActor))
+	{
+		if (UWCanBeSoldComponent* SellComp = Item->FindComponentByClass<UWCanBeSoldComponent>())
+		{
+			if (SellComp->bCanBeSold && !StoredItems.Contains(Item))
+			{
+				StoredItems.Add(Item);
+				TotalStoredPrice += Item->CurStat.CurPrice;
+
+				UE_LOG(LogTemp, Warning, TEXT("ItemName %s / CurPrice : %.0f / TotalStoredPrice : %.0f"),
+						*Item->ItemName.ToString(), Item->CurStat.CurPrice, TotalStoredPrice);
+			}
+		}
+	}
+}
+
+void AWExtractionArea::ExecuteExtraction()
+{
+	if (!HasAuthority()) return;
+
+	if (AWGameState* GS = GetWorld()->GetGameState<AWGameState>())
+	{
+		for (AWItem* Item : StoredItems)
+		{
+			if (!Item) continue;
+
+			GS->AddExtractedMoney(Item->CurStat.CurPrice);
+			Item->Destroy();
+		}
+	}
+
+	StoredItems.Empty();
+	TotalStoredPrice = 0.0f;
+
+}
+
