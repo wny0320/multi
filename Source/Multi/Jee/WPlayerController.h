@@ -8,6 +8,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "WCharacter.h"
+#include "WMainWidget.h"
 
 #include "WPlayerController.generated.h"
 
@@ -84,6 +85,12 @@ public:
 	/*--------------------------------------------------------------------------------
 									Value Input Action
 	--------------------------------------------------------------------------------*/
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Widget")
+	TSubclassOf<UUserWidget> WidgetClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Widget")
+	UUserWidget* WidgetInstance;
+
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputAction> IA_Move;
 

@@ -16,6 +16,7 @@ AWHead::AWHead()
 	Head->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	Head->SetCollisionObjectType(Grabbable);
 	Head->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Head->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Overlap);
 	Head->SetGenerateOverlapEvents(true);
 
 	Head->SetIsReplicated(true);

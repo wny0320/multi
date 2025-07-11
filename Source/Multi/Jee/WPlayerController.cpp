@@ -16,6 +16,11 @@ void AWPlayerController::BeginPlay()
 	{
 		Subsystem->AddMappingContext(IMC_Default, 0);
 	}
+	if (WidgetClass != nullptr && IsLocalController())
+	{
+		WidgetInstance = CreateWidget(this, WidgetClass);
+		WidgetInstance->AddToViewport();
+	}
 }
 
 void AWPlayerController::SetupInputComponent()
@@ -35,7 +40,7 @@ void AWPlayerController::SetupInputComponent()
 		UEIC->BindAction(IA_Map, ETriggerEvent::Started, this, &AWPlayerController::Map);
 		UEIC->BindAction(IA_Grab, ETriggerEvent::Started, this, &AWPlayerController::OnGrab);
 		UEIC->BindAction(IA_Grab, ETriggerEvent::Completed, this, &AWPlayerController::OffGrab);
-		UEIC->BindAction(IA_Extract, ETriggerEvent::Started, this, &AWPlayerController::Extract);
+		//UEIC->BindAction(IA_Extract, ETriggerEvent::Started, this, &AWPlayerController::Extract);
 		UEIC->BindAction(IA_CatchRanget, ETriggerEvent::Triggered, this, &AWPlayerController::AdjustCatchRange);
 	}
 }

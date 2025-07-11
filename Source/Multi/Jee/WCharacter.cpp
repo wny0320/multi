@@ -250,6 +250,7 @@ void AWCharacter::HandleDeath()
 	AController* PC = GetController();
 	if (PC)
 	{
+		//PC->UnPossess();
 		PC->SetIgnoreMoveInput(true);
 		PC->SetIgnoreLookInput(true);
 	}
