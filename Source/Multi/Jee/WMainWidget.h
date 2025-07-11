@@ -8,6 +8,7 @@
 #include "HPWidget.h"
 #include "StaminaWidget.h"
 #include "LevelMoneyWidget.h"
+#include "PlayerMoneyWidget.h"
 
 #include "WMainWidget.generated.h"
 
@@ -34,6 +35,11 @@ public:
 	TSubclassOf<ULevelMoneyWidget> LevelMoneyWidget;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Widgets")
 	ULevelMoneyWidget* LevelMoneyWidgetInstance;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Widgets")
+	TSubclassOf<UPlayerMoneyWidget> PlayerMoneyWidget;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Widgets")
+	UPlayerMoneyWidget* PlayerMoneyWidgetInstance;
 
 public:
 	UFUNCTION()

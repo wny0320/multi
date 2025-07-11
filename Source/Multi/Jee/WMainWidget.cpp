@@ -4,6 +4,7 @@
 #include "WMainWidget.h"
 #include "WPlayerState.h"
 #include "WGameState.h"
+#include "WGameInstance.h"
 #include "Components/CanvasPanelSlot.h"
 
 void UWMainWidget::NativeConstruct()
@@ -12,6 +13,7 @@ void UWMainWidget::NativeConstruct()
 
     APlayerController* PC = GetOwningPlayer();
     AWGameState* MyGameSate = GetWorld()->GetGameState<AWGameState>();
+    UWGameInstance* GI = GetWorld()->GetGameInstance<UWGameInstance>();
 
     if (HPWidget && PC)
     {
@@ -56,16 +58,24 @@ void UWMainWidget::NativeConstruct()
             LevelMoneyWidgetInstance->SetCurLevelMoney(MyGameSate->CurMoney);
             LevelMoneyWidgetInstance->SetMaxLevelMoney(MyGameSate->Money);
         }
-        UE_LOG(LogTemp, Warning, TEXT("LevelMoneyWidgetInstance created: %s"), *GetNameSafe(LevelMoneyWidgetInstance));
     }
-    //if (LevelMoneyWidgetInstance)
-    //{
-    //    if (AWGameState* GS = GetWorld()->GetGameState<AWGameState>())
-    //    {
-    //        LevelMoneyWidgetInstance->SetCurLevelMoney(GS->CurMoney);
-    //        LevelMoneyWidgetInstance->SetMaxLevelMoney(GS->Money); // 이것도 추가
-    //    }
-    //}
+    if (PlayerMoneyWidget && GI)
+    {
+        PlayerMoneyWidgetInstance = CreateWidget<UPlayerMoneyWidget>(PC, PlayerMoneyWidget);
+        if (PlayerMoneyWidgetInstance)
+        {
+            UPanelWidget* RootPanel = Cast<UPanelWidget>(GetRootWidget());
+            if (RootPanel)
+            {
+                RootPanel->AddChild(PlayerMoneyWidgetInstance);
+            }
+        }
+        if (GI)
+        {
+            PlayerMoneyWidgetInstance->SetPlayerMoney(GI->PlayerMoney);
+        }
+    }
+
 
     if (HPWidgetInstance)
     {
@@ -95,6 +105,18 @@ void UWMainWidget::NativeConstruct()
             LevelMoneySlot->SetPosition(FVector2D(-260.f, 20.f));
         }
     }
+
+    if (PlayerMoneyWidgetInstance)
+    {
+        UCanvasPanelSlot* PlayerMoneySlot = Cast<UCanvasPanelSlot>(PlayerMoneyWidgetInstance->Slot);
+        if (PlayerMoneySlot)
+        {
+            PlayerMoneySlot->SetAnchors(FAnchors(0.5f, 0.f));
+            PlayerMoneySlot->SetAlignment(FVector2D(0.5f, 0.f));
+            PlayerMoneySlot->SetPosition(FVector2D(-150.f, 20.f));
+        }
+    }
+ 
 
 
     APlayerController* PlayerControl = GetOwningPlayer();

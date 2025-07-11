@@ -136,8 +136,8 @@ void AWCharacter::Landed(const FHitResult& Hit)
 	float FallVelocityZ = GetVelocity().Z;
 	float FallSpeed = FMath::Abs(FallVelocityZ);
 
-	float DamageThreshold = 500.0f;
-	float MaxSafeFallSpeed = 100.0f;
+	float DamageThreshold = 1000.0f;
+	float MaxSafeFallSpeed = 300.0f;
 	float MaxDamageFallSpeed = 2500.0f;
 	float MaxFallDamage = 100.0f;
 
@@ -146,7 +146,7 @@ void AWCharacter::Landed(const FHitResult& Hit)
 		float Alpha = FMath::Clamp((FallSpeed - MaxSafeFallSpeed) / (MaxDamageFallSpeed - MaxSafeFallSpeed), 0.0f, 1.0f);
 		float Damage = Alpha * MaxFallDamage;
 
-		UE_LOG(LogTemp, Warning, TEXT("낙하 데미지: %.1f (속도 %.1f)"), Damage, FallSpeed);
+		UE_LOG(LogTemp, Warning, TEXT("Falling Damage: %.1f (Speed %.1f)"), Damage, FallSpeed);
 		OnHitByFall(Damage);
 	}
 }
