@@ -133,6 +133,22 @@ void AWCharacter::Landed(const FHitResult& Hit)
 	{
 		PS->CurStat.CurJumpCount = 0;
 	}
+	float FallVelocityZ = GetVelocity().Z;
+	float FallSpeed = FMath::Abs(FallVelocityZ);
+
+	float DamageThreshold = 500.0f;
+	float MaxSafeFallSpeed = 100.0f;
+	float MaxDamageFallSpeed = 2500.0f;
+	float MaxFallDamage = 100.0f;
+
+	if (FallSpeed > DamageThreshold)
+	{
+		float Alpha = FMath::Clamp((FallSpeed - MaxSafeFallSpeed) / (MaxDamageFallSpeed - MaxSafeFallSpeed), 0.0f, 1.0f);
+		float Damage = Alpha * MaxFallDamage;
+
+		UE_LOG(LogTemp, Warning, TEXT("낙하 데미지: %.1f (속도 %.1f)"), Damage, FallSpeed);
+		OnHitByFall(Damage);
+	}
 }
 
 void AWCharacter::HandleSetRunInput(bool bNewRun)
@@ -377,7 +393,7 @@ void AWCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 
 void AWCharacter::OnHitByMonster(float Damage)
 {
-	if (!HasAuthority()) return;
+	if (!IsLocallyControlled()) return;
 
 	if (PlayerStat)
 	{
@@ -389,9 +405,21 @@ void AWCharacter::OnHitByMonster(float Damage)
 			HandleDeath();
 		}
 	}
-	else
+}
+
+void AWCharacter::OnHitByFall(float Damage)
+{
+	if (!IsLocallyControlled()) return;
+
+	if (PlayerStat)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Cur HP : %f"), PlayerStat->CurStat.CurHP);
+		PlayerStat->DecreaseHP(Damage);
+
+		if (PlayerStat->CurStat.CurHP <= 0)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Player died from falling."));
+			HandleDeath();
+		}
 	}
 }
 

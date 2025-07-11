@@ -31,6 +31,12 @@ void AWPlayerState::BeginPlay()
 
 void AWPlayerState::IncreaseHP(float Amount)
 {
+    AController* OwnerController = Cast<AController>(GetOwner());
+    if (!OwnerController || !OwnerController->IsLocalController())
+    {
+        return;
+    }
+
     if (Amount <= 0.0f) return;
 
     if (CurStat.CurHP >= Stat.HP)
@@ -46,6 +52,12 @@ void AWPlayerState::IncreaseHP(float Amount)
 
 void AWPlayerState::DecreaseHP(float Amount)
 {
+    AController* OwnerController = Cast<AController>(GetOwner());
+    if (!OwnerController || !OwnerController->IsLocalController())
+    {
+        return;
+    }
+
     if (Amount <= 0.0f) return;
 
     float NewHP = FMath::Clamp(CurStat.CurHP - Amount, 0.0f, Stat.HP);
@@ -54,12 +66,16 @@ void AWPlayerState::DecreaseHP(float Amount)
         CurStat.CurHP = NewHP;
         OnRep_CurStat();
     }
-
-
 }
 
 void AWPlayerState::IncreaseStamina(float Amount)
 {
+    AController* OwnerController = Cast<AController>(GetOwner());
+    if (!OwnerController || !OwnerController->IsLocalController())
+    {
+        return;
+    }
+
     if (Amount <= 0.0f) return;
 
     if (CurStat.CurStamina >= Stat.Stamina)
@@ -76,6 +92,12 @@ void AWPlayerState::IncreaseStamina(float Amount)
 
 void AWPlayerState::DecreaseStamina(float Amount)
 {
+    AController* OwnerController = Cast<AController>(GetOwner());
+    if (!OwnerController || !OwnerController->IsLocalController())
+    {
+        return;
+    }
+
     if (Amount <= 0.0f) return;
 
     float NewStamina = FMath::Clamp(CurStat.CurStamina - Amount, 0.0f, Stat.Stamina);
@@ -84,6 +106,7 @@ void AWPlayerState::DecreaseStamina(float Amount)
         CurStat.CurStamina = NewStamina;
         OnRep_CurStat();
     }
+
 
 }
 /*-------------------------------------------------------------------------------

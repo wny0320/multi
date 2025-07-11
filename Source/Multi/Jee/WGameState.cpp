@@ -3,17 +3,70 @@
 
 #include "WGameState.h"
 #include "WGameInstance.h"
+#include "WPlayerController.h"
 #include "Net/UnrealNetwork.h"
 
 AWGameState::AWGameState()
 {
 }
 
+void AWGameState::OnRep_Money()
+{
+    UE_LOG(LogTemp, Warning, TEXT("[Client] OnRep_Money: %f"), Money);
+
+    // Controller에서 위젯 접근해서 갱신
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        if (AWPlayerController* PC = Cast<AWPlayerController>(It->Get()))
+        {
+            if (UWMainWidget* MW = Cast<UWMainWidget>(PC->WidgetInstance))
+            {
+                if (MW->LevelMoneyWidgetInstance)
+                {
+                    MW->LevelMoneyWidgetInstance->SetMaxLevelMoney(Money);
+                }
+            }
+        }
+    }
+}
+
+void AWGameState::OnRep_CurMoney()
+{
+    UE_LOG(LogTemp, Warning, TEXT("[Client] OnRep_CurMoney: %f"), CurMoney);
+
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        if (AWPlayerController* PC = Cast<AWPlayerController>(It->Get()))
+        {
+            if (UWMainWidget* MW = Cast<UWMainWidget>(PC->WidgetInstance))
+            {
+                if (MW->LevelMoneyWidgetInstance)
+                {
+                    MW->LevelMoneyWidgetInstance->SetCurLevelMoney(CurMoney);
+                }
+            }
+        }
+    }
+}
+
 void AWGameState::InitializeLevelMoney()
 {
-    Money = FMath::RandRange(7000, 10000); 
+    if (!HasAuthority()) return;
+
+    float NewMoney = FMath::RandRange(7000, 10000);
     CurMoney = 0;
+    
+    if (Money != NewMoney)
+    {
+        Money = NewMoney;
+        OnRep_Money();
+    }
+    
+    OnRep_CurMoney();
+    //ForceNetUpdate();
+    
     UE_LOG(LogTemp, Warning, TEXT("MaxMoney 초기화됨: %f"), Money);
+   
 }
 
 void AWGameState::AddExtractedMoney(int32 ItemPrice)
@@ -27,7 +80,7 @@ void AWGameState::AddExtractedMoney(int32 ItemPrice)
 
 void AWGameState::HandlePhaseEnd()
 {
-    int32 Surplus = FMath::Max(0, CurMoney - Money);
+    int32 Surplus = FMath::Max(0, CurMoney);
 
     if (Surplus > 0)
     {

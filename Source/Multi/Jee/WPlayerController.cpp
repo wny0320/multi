@@ -5,6 +5,7 @@
 #include "InputMappingContext.h"
 #include "InputAction.h"
 #include "WCharacter.h"
+#include "WGameState.h"
 #include "WGrabComponent.h"
 
 
@@ -18,22 +19,18 @@ void AWPlayerController::BeginPlay()
 	}
 	if (WidgetClass != nullptr && IsLocalController())
 	{
-		/*WidgetInstance = CreateWidget(this, WidgetClass);
-		WidgetInstance->AddToViewport();
-
-		if (AWPlayerState* PS = GetPlayerState<AWPlayerState>())
-		{
-			PS->MainWidgetRef = WidgetInstance;
-		}*/
 		UWMainWidget* MainWidget = CreateWidget<UWMainWidget>(this, WidgetClass);
 		if (MainWidget)
 		{
 			MainWidget->AddToViewport();
 
-			WidgetInstance = MainWidget; // 기존 UUserWidget 포인터도 저장하고 싶다면
+			WidgetInstance = MainWidget;
+
 			if (AWPlayerState* PS = GetPlayerState<AWPlayerState>())
 			{
+				// 서버든 클라이언트든 둘 다 MainWidgetRef 설정
 				PS->MainWidgetRef = MainWidget;
+				UE_LOG(LogTemp, Warning, TEXT("MainWidgetRef successfully set on %s"), HasAuthority() ? TEXT("Server") : TEXT("Client"));
 			}
 		}
 	}
@@ -242,6 +239,51 @@ void AWPlayerController::ServerHandleOffGrabInput_Implementation(bool SIsGrab)
 		if (SIsGrab == false)
 		{
 			Char->HandleOffGrabInput(SIsGrab);
+		}
+	}
+}
+
+void AWPlayerController::OnPossess(APawn* InPawn)
+{
+	Super::OnPossess(InPawn);
+
+	SetupMainWidgetToPlayerState();
+}
+
+void AWPlayerController::OnRep_PlayerState()
+{
+	Super::OnRep_PlayerState();
+
+	SetupMainWidgetToPlayerState();
+}
+
+void AWPlayerController::SetupMainWidgetToPlayerState()
+{
+	if (!WidgetInstance)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[Client] WidgetInstance not ready yet"));
+		return;
+	}
+
+	if (AWPlayerState* PS = GetPlayerState<AWPlayerState>())
+	{
+		PS->MainWidgetRef = Cast<UWMainWidget>(WidgetInstance);
+		UE_LOG(LogTemp, Warning, TEXT("[Client] MainWidgetRef successfully set in SetupMainWidgetToPlayerState"));
+	}
+}
+
+void AWPlayerController::UpdateLevelMoneyUI()
+{
+	if (!IsLocalController() || !WidgetInstance) return;
+	if (UWMainWidget* MainWidget = Cast<UWMainWidget>(WidgetInstance))
+	{
+		if (AWGameState* GS = GetWorld()->GetGameState<AWGameState>())
+		{
+			if (MainWidget->LevelMoneyWidgetInstance)
+			{
+				MainWidget->LevelMoneyWidgetInstance->SetCurLevelMoney(GS->CurMoney);
+				MainWidget->LevelMoneyWidgetInstance->SetMaxLevelMoney(GS->Money);
+			}
 		}
 	}
 }

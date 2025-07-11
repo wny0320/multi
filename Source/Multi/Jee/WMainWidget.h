@@ -7,6 +7,7 @@
 #include "Components/PanelWidget.h"
 #include "HPWidget.h"
 #include "StaminaWidget.h"
+#include "LevelMoneyWidget.h"
 
 #include "WMainWidget.generated.h"
 
@@ -28,6 +29,11 @@ public:
 	TSubclassOf<UStaminaWidget> StaminaWidget;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Widgets")
 	UStaminaWidget* StaminaWidgetInstance;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Widgets")
+	TSubclassOf<ULevelMoneyWidget> LevelMoneyWidget;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Widgets")
+	ULevelMoneyWidget* LevelMoneyWidgetInstance;
 
 public:
 	UFUNCTION()

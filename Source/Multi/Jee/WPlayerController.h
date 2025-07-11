@@ -127,5 +127,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputMappingContext> IMC_Default;
 
+public:
+	virtual void OnPossess(APawn* InPawn) override;
+	virtual void OnRep_PlayerState() override;
 
+	void SetupMainWidgetToPlayerState();
+
+	void UpdateLevelMoneyUI();
 };

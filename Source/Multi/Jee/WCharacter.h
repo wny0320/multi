@@ -107,6 +107,8 @@ public:
 
 	UFUNCTION()
 	void OnHitByMonster(float Damage);
+	UFUNCTION()
+	void OnHitByFall(float Damage);
 
 public:
 	// ÄÄÆÛ³ÍÆ®
