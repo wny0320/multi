@@ -7,6 +7,7 @@
 
 AWPlayerState::AWPlayerState()
 {
+
 }
 
 void AWPlayerState::BeginPlay()
@@ -41,7 +42,6 @@ void AWPlayerState::IncreaseHP(float Amount)
         CurStat.CurHP = NewHP;
         OnRep_CurStat();
     }
-    UE_LOG(LogTemp, Warning, TEXT("Cur HP : %f"), CurStat.CurHP);
 }
 
 void AWPlayerState::DecreaseHP(float Amount)
@@ -85,7 +85,6 @@ void AWPlayerState::DecreaseStamina(float Amount)
         OnRep_CurStat();
     }
 
-    UE_LOG(LogTemp, Warning, TEXT("Cur Stamina : %f"), CurStat.CurStamina);
 }
 /*-------------------------------------------------------------------------------
 *                   네트워크
