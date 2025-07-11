@@ -3,6 +3,7 @@
 
 #include "WPlayerState.h"
 #include "Net/UnrealNetwork.h"
+#include "WMainWidget.h"
 
 AWPlayerState::AWPlayerState()
 {
@@ -34,11 +35,11 @@ void AWPlayerState::IncreaseHP(float Amount)
     if (CurStat.CurHP >= Stat.HP)
         return;
 
-    CurStat.CurHP += Amount;
-
-    if (CurStat.CurHP > Stat.HP)
+    float NewHP = FMath::Clamp(CurStat.CurHP + Amount, 0.0f, Stat.HP);
+    if (CurStat.CurHP != NewHP)
     {
-        CurStat.CurHP = Stat.HP;
+        CurStat.CurHP = NewHP;
+        OnRep_CurStat();
     }
     UE_LOG(LogTemp, Warning, TEXT("Cur HP : %f"), CurStat.CurHP);
 }
@@ -47,13 +48,14 @@ void AWPlayerState::DecreaseHP(float Amount)
 {
     if (Amount <= 0.0f) return;
 
-    CurStat.CurHP -= Amount;
-
-    if (CurStat.CurHP < 0.0f)
+    float NewHP = FMath::Clamp(CurStat.CurHP - Amount, 0.0f, Stat.HP);
+    if (CurStat.CurHP != NewHP)
     {
-        CurStat.CurHP = 0.0f;
+        CurStat.CurHP = NewHP;
+        OnRep_CurStat();
     }
-    UE_LOG(LogTemp, Warning, TEXT("Cur HP : %f"), CurStat.CurHP);
+
+
 }
 
 void AWPlayerState::IncreaseStamina(float Amount)
@@ -63,25 +65,26 @@ void AWPlayerState::IncreaseStamina(float Amount)
     if (CurStat.CurStamina >= Stat.Stamina)
         return;
 
-    CurStat.CurStamina += Amount;
-
-    if (CurStat.CurStamina > Stat.Stamina)
+    float NewStamina = FMath::Clamp(CurStat.CurStamina + Amount, 0.0f, Stat.Stamina);
+    if (CurStat.CurStamina != NewStamina)
     {
-        CurStat.CurStamina = Stat.Stamina;
+        CurStat.CurStamina = NewStamina;
+        OnRep_CurStat();
     }
-    UE_LOG(LogTemp, Warning, TEXT("Cur Stamina : %f"), CurStat.CurStamina);
+
 }
 
 void AWPlayerState::DecreaseStamina(float Amount)
 {
     if (Amount <= 0.0f) return;
 
-    CurStat.CurStamina -= Amount;
-
-    if (CurStat.CurStamina < 0.0f)
+    float NewStamina = FMath::Clamp(CurStat.CurStamina - Amount, 0.0f, Stat.Stamina);
+    if (CurStat.CurStamina != NewStamina)
     {
-        CurStat.CurStamina = 0.0f;
+        CurStat.CurStamina = NewStamina;
+        OnRep_CurStat();
     }
+
     UE_LOG(LogTemp, Warning, TEXT("Cur Stamina : %f"), CurStat.CurStamina);
 }
 /*-------------------------------------------------------------------------------
@@ -93,9 +96,42 @@ void AWPlayerState::Server_AdjustCatchRange_Implementation(float Delta)
     UE_LOG(LogTemp, Warning, TEXT("[Server] Adjusted CatchRange: %f"), CurStat.CurCatchRange);
 }
 
+void AWPlayerState::OnRep_CurStat()
+{
+    if (MainWidgetRef)
+    {
+        if (MainWidgetRef->HPWidgetInstance)
+        {
+            MainWidgetRef->HPWidgetInstance->SetCurHP(CurStat.CurHP);
+        }
+
+        if (MainWidgetRef->StaminaWidgetInstance)
+        {
+            MainWidgetRef->StaminaWidgetInstance->SetCurStamina(CurStat.CurStamina);
+        }
+    }
+}
+
+void AWPlayerState::OnRep_Stat()
+{
+    if (MainWidgetRef)
+    {
+        if (MainWidgetRef->HPWidgetInstance)
+        {
+            MainWidgetRef->HPWidgetInstance->SetMaxHP(Stat.HP);
+        }
+
+        if (MainWidgetRef->StaminaWidgetInstance)
+        {
+            MainWidgetRef->StaminaWidgetInstance->SetMaxStamina(Stat.Stamina);
+        }
+    }
+}
+
 void AWPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
     DOREPLIFETIME(AWPlayerState, Stat);
+    DOREPLIFETIME(AWPlayerState, CurStat);
 }

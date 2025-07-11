@@ -14,4 +14,19 @@ class MULTI_API UHPWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	UFUNCTION(BlueprintCallable)
+	void SetCurHP(float CurrentHP);
+
+	UFUNCTION(BlueprintCallable)
+	void SetMaxHP(float MaxHP);
+
+public:
+	UPROPERTY(meta = (BindWidget))
+	class UTextBlock* CurHPText;
+
+	UPROPERTY(meta = (BindWidget))
+	class UTextBlock* MaxHPText;
+
+
 };

@@ -14,4 +14,17 @@ class MULTI_API UStaminaWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	UFUNCTION(BlueprintCallable)
+	void SetCurStamina(float CurStamina);
+	UFUNCTION(BlueprintCallable)
+	void SetMaxStamina(float MaxStamina);
+
+public:
+	UPROPERTY(meta = (BindWidget))
+	class UTextBlock* CurStaminaText;
+	UPROPERTY(meta = (BindWidget))
+	class UTextBlock* MaxStaminaText;
+
+	
 };

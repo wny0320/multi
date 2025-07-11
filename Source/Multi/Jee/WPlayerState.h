@@ -28,11 +28,14 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat", Replicated)
     UDataTable* PlayerStatTable;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Stat", Replicated)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stat", ReplicatedUsing = OnRep_Stat)
     FST_PlayerStat Stat;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Stat", Replicated)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stat", ReplicatedUsing = OnRep_CurStat)
     FST_PlayerCurStat CurStat;
+
+    UPROPERTY()
+    class UWMainWidget* MainWidgetRef;
 
 public: 
     UFUNCTION(BlueprintCallable, Category = "Stat")
@@ -49,6 +52,11 @@ public:
 
     UFUNCTION(Server, Reliable)
     void Server_AdjustCatchRange(float Delta);
+
+    UFUNCTION()
+    void OnRep_CurStat();
+    UFUNCTION()
+    void OnRep_Stat();
 
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 };

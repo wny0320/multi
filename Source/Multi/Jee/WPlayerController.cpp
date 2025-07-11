@@ -18,8 +18,24 @@ void AWPlayerController::BeginPlay()
 	}
 	if (WidgetClass != nullptr && IsLocalController())
 	{
-		WidgetInstance = CreateWidget(this, WidgetClass);
+		/*WidgetInstance = CreateWidget(this, WidgetClass);
 		WidgetInstance->AddToViewport();
+
+		if (AWPlayerState* PS = GetPlayerState<AWPlayerState>())
+		{
+			PS->MainWidgetRef = WidgetInstance;
+		}*/
+		UWMainWidget* MainWidget = CreateWidget<UWMainWidget>(this, WidgetClass);
+		if (MainWidget)
+		{
+			MainWidget->AddToViewport();
+
+			WidgetInstance = MainWidget; // 기존 UUserWidget 포인터도 저장하고 싶다면
+			if (AWPlayerState* PS = GetPlayerState<AWPlayerState>())
+			{
+				PS->MainWidgetRef = MainWidget;
+			}
+		}
 	}
 }
 
