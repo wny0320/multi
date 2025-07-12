@@ -273,6 +273,8 @@ void AWCharacter::HandleDeath()
 	Camera->Deactivate();
 	DeathCamera->Activate();
 
+	UnPossessed();
+
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	if (Head)

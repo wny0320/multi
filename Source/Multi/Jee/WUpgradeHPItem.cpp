@@ -46,5 +46,5 @@ void AWUpgradeHPItem::ApplyEffect(AWCharacter* TargetCharacter)
 
 	// 아이템 소모 처리
 	UseComp->canUse = false;
-	Destroy(); // or SetActorHiddenInGame(true) etc.
+	Destroy();
 }
