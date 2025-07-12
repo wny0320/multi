@@ -103,7 +103,7 @@ public:
 	UFUNCTION()
 	void HandleExtractInput(bool bIsExtract);
 	UFUNCTION()
-	void HandleDeath();
+	void HandleDeath(bool bNewDead);
 	UFUNCTION()
 	void HandleSetFlashLightInput(bool bNewTurnLight);
 
@@ -159,7 +159,9 @@ public:
 	void OnRep_IsCrouching();
 
 	UFUNCTION(Server, Reliable)
-	void Server_RequestDeath();
+	void Server_SetDeath(bool bNewDead);
+	UFUNCTION()
+	void OnRep_IsDead();
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetFlashLight(bool bNewFlashLight);
@@ -167,8 +169,7 @@ public:
 	UFUNCTION()
 	void OnRep_IsFlashLighting();
 
-	UFUNCTION()
-	void OnRep_IsDead();
+
 
 	void OnRep_PlayerState();
 

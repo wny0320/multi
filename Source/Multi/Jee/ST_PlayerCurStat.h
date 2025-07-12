@@ -27,5 +27,6 @@ public:
 	{
 		CurHP = Stat.HP;
 		CurStamina = Stat.Stamina;
+		CurCatchRange = Stat.CatchRange;
 	}
 };
