@@ -19,7 +19,7 @@ public:
 
 public:
 	UPROPERTY(EditAnywhere, Category = "PlayerMoney", BlueprintReadOnly)
-	float PlayerMoney = 0;
+	float PlayerMoney = 100000;
 
 	UFUNCTION(BlueprintCallable)
 	void AddMoney(float Amount);

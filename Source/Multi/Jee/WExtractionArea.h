@@ -7,6 +7,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "WItem.h"
+#include "WShopItemBase.h"
 #include "WCanBeSoldComponent.h"
 #include "WExtractionArea.generated.h"
 
@@ -30,6 +31,9 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Extraction")
 	TArray<AWItem*> StoredItems;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShopItem")
+	TArray<AWShopItemBase*> StoredShopItems;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Extraction")
 	float TotalStoredPrice = 0.0f;
@@ -55,5 +59,8 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void ExecuteExtraction();
+
+	UFUNCTION(BlueprintCallable)
+	void ExecuteShopping();
 
 };

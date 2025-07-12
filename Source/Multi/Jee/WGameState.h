@@ -24,6 +24,9 @@ public:
     UPROPERTY(EditAnywhere, Category = "MapMoney", BlueprintReadWrite, ReplicatedUsing = OnRep_CurMoney)
     float Money;
 
+    UPROPERTY(EditAnywhere, Category = "GameCondition", BlueprintReadWrite)
+    bool IsWin;
+
 
 public:
     UFUNCTION()
@@ -38,6 +41,9 @@ public:
 
     UFUNCTION(BlueprintCallable)
     void HandlePhaseEnd();
+
+    UFUNCTION(BlueprintCallable)
+    void CheckGameEnd();
 
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 };

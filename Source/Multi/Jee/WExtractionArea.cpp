@@ -3,7 +3,9 @@
 
 #include "WExtractionArea.h"
 #include "WItem.h"
+#include "WShopItemBase.h"
 #include "WGameState.h"
+#include "WGameInstance.h"
 #include "WExtractComponent.h"
 
 // Sets default values
@@ -91,6 +93,46 @@ void AWExtractionArea::ExecuteExtraction()
 
 			GS->AddExtractedMoney(Item->CurStat.CurPrice);
 			Item->Destroy();
+		}
+	}
+
+	StoredItems.Empty();
+	TotalStoredPrice = 0.0f;
+}
+
+void AWExtractionArea::ExecuteShopping()
+{
+	if (!HasAuthority()) return;
+
+	if (UWGameInstance* GI = GetWorld()->GetGameInstance<UWGameInstance>())
+	{
+		float TotalCost = 0.0f;
+
+		for (AWItem* Item : StoredItems)
+		{
+			if (!Item) continue;
+
+			TotalCost += Item->CurStat.CurPrice;
+		}
+
+		// 돈이 충분한지 확인
+		if (GI->GetMoney() < TotalCost)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[Shop] Not enough money! Needed: %.0f / Current: %.0f"), TotalCost, GI->GetMoney());
+			return;
+		}
+
+		// 돈 차감
+		GI->DecreaseMoney(TotalCost);
+		UE_LOG(LogTemp, Log, TEXT("[Shop] Purchased items for %.0f. Remaining: %.0f"), TotalCost, GI->GetMoney());
+
+		// 아이템 사용 가능 처리
+		for (AWShopItemBase* ShopItem : StoredShopItems)
+		{
+			if (!ShopItem || !ShopItem->UseComp) continue;
+
+			ShopItem->UseComp->canUse = true;  // ShopItemComponent에서 구현
+			UE_LOG(LogTemp, Log, TEXT("[Shop] ShopItem %s marked as usable"), *ShopItem->GetName());
 		}
 	}
 

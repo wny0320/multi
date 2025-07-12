@@ -63,7 +63,6 @@ void AWGameState::InitializeLevelMoney()
     }
     
     OnRep_CurMoney();
-    //ForceNetUpdate();
     
     UE_LOG(LogTemp, Warning, TEXT("MaxMoney ÃÊ±âÈ­µÊ: %f"), Money);
    
@@ -74,22 +73,37 @@ void AWGameState::AddExtractedMoney(int32 ItemPrice)
     CurMoney += ItemPrice;
     UE_LOG(LogTemp, Log, TEXT("¾ÆÀÌÅÛ ÃßÃâµÊ: +%d, ÇöÀç ÃÑ¾×: %f / %f"), ItemPrice, CurMoney, Money);
 
+    CheckGameEnd();
     UE_LOG(LogTemp, Warning, TEXT("[AWGameState] AddExtractedMoney: +%d"), ItemPrice);
     UE_LOG(LogTemp, Warning, TEXT("[AWGameState] Current CurMoney: %.0f / MaxMoney: %.0f"), CurMoney, Money);
 }
 
 void AWGameState::HandlePhaseEnd()
 {
-    int32 Surplus = FMath::Max(0, CurMoney);
-
-    if (Surplus > 0)
+    if (GetGameInstance())
     {
-        if (GetGameInstance())
+        if (IsWin == true)
         {
             UWGameInstance* GI = Cast<UWGameInstance>(GetGameInstance());
             if (GI)
             {
-                GI->AddMoney(Surplus);
+                GI->AddMoney(CurMoney);
+            }
+            CurMoney = 0;
+        }
+    }
+}
+
+void AWGameState::CheckGameEnd()
+{
+    if (CurMoney >= Money)
+    {
+        IsWin = true;
+        for (APlayerState* PS : PlayerArray)
+        {
+            if (APlayerController* PC = Cast<APlayerController>(PS->GetOwner()))
+            {
+                PC->ClientMessage(TEXT("Level Clear!"));
             }
         }
     }
