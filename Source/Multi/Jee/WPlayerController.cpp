@@ -6,6 +6,7 @@
 #include "InputAction.h"
 #include "WCharacter.h"
 #include "WGameState.h"
+#include "EngineUtils.h"
 #include "WGrabComponent.h"
 
 
@@ -55,6 +56,8 @@ void AWPlayerController::SetupInputComponent()
 		UEIC->BindAction(IA_Grab, ETriggerEvent::Completed, this, &AWPlayerController::OffGrab);
 		//UEIC->BindAction(IA_Extract, ETriggerEvent::Started, this, &AWPlayerController::Extract);
 		UEIC->BindAction(IA_CatchRanget, ETriggerEvent::Triggered, this, &AWPlayerController::AdjustCatchRange);
+		UEIC->BindAction(IA_ChangeView, ETriggerEvent::Triggered, this, &AWPlayerController::ChangeView);
+		UEIC->BindAction(IA_Light, ETriggerEvent::Started, this, &AWPlayerController::FlashLight);
 	}
 }
 
@@ -190,6 +193,92 @@ void AWPlayerController::Extract(const FInputActionValue& Value)
 		Char->HandleExtractInput(true);
 	}
 }
+
+void AWPlayerController::ChangeView(const FInputActionValue& Value)
+{
+	if (GetPawn())
+	{
+		return;
+	}
+	AWCharacter* SelfChar = Cast<AWCharacter>(GetPawn());
+	UE_LOG(LogTemp, Warning, TEXT("Pressed Z ! "));
+	AlivePlayers.Empty();
+
+	if (SelfChar && !SelfChar->bIsDead)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("You are alive, Can't Changeview"));
+		return;
+	}
+
+	// 생존한 character 수집
+	for (TActorIterator<AWCharacter> It(GetWorld()); It; ++It)
+	{
+		if (AWCharacter* Char = Cast<AWCharacter>(*It))
+		{
+			if (!Char->bIsDead)
+			{
+				AlivePlayers.Add(Char);
+			}
+		}
+	}
+	if (AlivePlayers.Num() == 0) return;
+
+	CurrentSpectateIndex = (CurrentSpectateIndex + 1) % AlivePlayers.Num();
+	ACharacter* Target = AlivePlayers[CurrentSpectateIndex];
+
+	if (IsLocalController())
+	{
+		SetViewTargetWithBlend(Target, 0.5f);
+	}
+}
+
+void AWPlayerController::FlashLight(const FInputActionValue& Value)
+{
+	if (AWCharacter* WCharacter = Cast<AWCharacter>(GetPawn()))
+	{
+		bool bNewTurnLight = !WCharacter->IsHiding;
+		WCharacter->HandleSetFlashLightInput(bNewTurnLight);
+	}
+}
+
+void AWPlayerController::SetDeathInputMode()
+{
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		Subsystem->ClearAllMappings();
+		if (IMC_Death)
+		{
+			Subsystem->AddMappingContext(IMC_Death, 0);
+			UE_LOG(LogTemp, Warning, TEXT("IMC_Death applied to PlayerController %s"), *GetName());
+		}
+		else
+		{
+			UE_LOG(LogTemp, Error, TEXT("IMC_Death is nullptr on %s"), *GetName());
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("Subsystem not found on %s"), *GetName());
+	}
+}
+
+void AWPlayerController::SetDefaultInputMode()
+{
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		Subsystem->ClearAllMappings();
+		if (IMC_Default)
+		{
+			Subsystem->AddMappingContext(IMC_Default, 0);
+			UE_LOG(LogTemp, Warning, TEXT("IMC_Default applied to PlayerController %s"), *GetName());
+		}
+		else
+		{
+			UE_LOG(LogTemp, Error, TEXT("IMC_Default is nullptr on %s"), *GetName());
+		}
+	}
+}
+
 
 //--------------------------------------------------------------------------------
 

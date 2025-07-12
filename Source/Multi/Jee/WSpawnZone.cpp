@@ -110,6 +110,11 @@ void AWSpawnZone::OnZoneOverlap(UPrimitiveComponent* OverlappedComp, AActor* Oth
         {
             PS->CurStat.CurHP = 1.0f;
         }
+        if (AWPlayerController* PC = Cast<AWPlayerController>(DeadPC))
+        {
+            PC->SetDefaultInputMode();
+            PC->SetViewTarget(RespawnedChar);
+        }
 
         // Head Á¦°Å
         OverlappingHead->Destroy();

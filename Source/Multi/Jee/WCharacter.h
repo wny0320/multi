@@ -10,7 +10,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PhysicsEngine/PhysicsHandleComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "WPlayerState.h"
+//#include "WPlayerController.h"
 #include "WHead.h"
 #include "WCharacter.generated.h"
 
@@ -53,6 +55,9 @@ public:
 
 	UPROPERTY(ReplicatedUsing = OnRep_IsDead)
 	bool bIsDead;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "State", ReplicatedUsing = OnRep_IsFlashLighting)
+	bool IsLighting;
 
 
 
@@ -97,9 +102,10 @@ public:
 	void HandleOffGrabInput(bool bIsGrab);
 	UFUNCTION()
 	void HandleExtractInput(bool bIsExtract);
-
 	UFUNCTION()
 	void HandleDeath();
+	UFUNCTION()
+	void HandleSetFlashLightInput(bool bNewTurnLight);
 
 
 
@@ -130,6 +136,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Grab", BlueprintReadWrite)
 	UPhysicsHandleComponent* PhysicsHandle;
 
+	UPROPERTY(EditAnywhere, Category = "Light", BlueprintReadWrite)
+	USpotLightComponent* FlashLight;
+
 	FTimerHandle RespawnTimerHandle;
 
 public:
@@ -148,6 +157,15 @@ public:
 
 	UFUNCTION()
 	void OnRep_IsCrouching();
+
+	UFUNCTION(Server, Reliable)
+	void Server_RequestDeath();
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetFlashLight(bool bNewFlashLight);
+
+	UFUNCTION()
+	void OnRep_IsFlashLighting();
 
 	UFUNCTION()
 	void OnRep_IsDead();

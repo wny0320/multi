@@ -4,6 +4,7 @@
 #include "WCharacter.h"
 #include "Net/UnrealNetwork.h"
 #include "WExtractionButton.h"
+#include "WPlayerController.h"
 #include "WGrabComponent.h" 
 
 // Sets default values
@@ -39,6 +40,10 @@ AWCharacter::AWCharacter()
 
 	PhysicsHandle = CreateDefaultSubobject<UPhysicsHandleComponent>(TEXT("PhysicsHandle"));
 	PhysicsHandle->SetIsReplicated(false);
+
+	FlashLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("FlashLight"));
+	FlashLight->SetupAttachment(GetMesh());
+	FlashLight->SetVisibility(false);
 
 	GetMesh()->SetupAttachment(GetCapsuleComponent());
 
@@ -254,10 +259,20 @@ void AWCharacter::HandleExtractInput(bool bIsExtract)
 
 void AWCharacter::HandleDeath()
 {
-	if (!HasAuthority()) return;
+	UE_LOG(LogTemp, Warning, TEXT("HandleDeath() called on %s (%s)"),
+		*GetName(),
+		HasAuthority() ? TEXT("Server") : TEXT("Client"));
+	
+	if (!HasAuthority())
+	{
+		UE_LOG(LogTemp, Error, TEXT("HandleDeath called on Client! (Wrong Path)"));
+		return;
+	}
 
 	IsDying = true;
 	bIsDead = true; //  RepNotify 발동 트리거
+	UE_LOG(LogTemp, Warning, TEXT("[SERVER] bIsDead = true Setting"));
+
 
 	GetMesh()->SetVisibility(false, true);
 
@@ -266,19 +281,40 @@ void AWCharacter::HandleDeath()
 	AController* PC = GetController();
 	if (PC)
 	{
-		//PC->UnPossess();
-		PC->SetIgnoreMoveInput(true);
-		PC->SetIgnoreLookInput(true);
+		UE_LOG(LogTemp, Warning, TEXT("[SERVER] GetController = %s"), *PC->GetName());
 	}
-	Camera->Deactivate();
-	DeathCamera->Activate();
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("[SERVER] GetController is nullptr"));
+	}
 
-	UnPossessed();
+	if (AWPlayerController* MyPC = Cast<AWPlayerController>(GetController()))
+	{
+		MyPC->SetIgnoreMoveInput(true);
+		MyPC->SetIgnoreLookInput(true);
+
+		MyPC->SetDeathInputMode();
+		MyPC->SetInputMode(FInputModeGameOnly());
+		MyPC->bShowMouseCursor = true;
+	}
+
+	if (Camera && DeathCamera)
+	{
+		Camera->Deactivate();
+		DeathCamera->Activate();
+	}
+
+	if (PC)
+	{
+		PC->UnPossess();
+		UE_LOG(LogTemp, Warning, TEXT("[SERVER] UnPossess On"));
+	}
 
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	if (Head)
 	{
+		UE_LOG(LogTemp, Warning, TEXT("[SERVER] Head Actor Spawn Try"));
 		FVector SpawnLocation = GetActorLocation() + FVector(0, 0, 100);
 		FActorSpawnParameters Params;
 		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
@@ -287,8 +323,23 @@ void AWCharacter::HandleDeath()
 
 		if (AWHead* SpawnHead = Cast<AWHead>(SpawnedHead))
 		{
+			UE_LOG(LogTemp, Warning, TEXT("[SERVER] Head Spawn Success: %s"), *SpawnHead->GetName());
 			SpawnHead->DeadPlayerController = GetController();
 		}
+		else
+		{
+			UE_LOG(LogTemp, Error, TEXT("[SERVER] Head Spawn Fail"));
+		}
+	}
+}
+
+void AWCharacter::HandleSetFlashLightInput(bool bNewTurnLight)
+{
+	if (IsLocallyControlled())
+	{
+		const bool bToggleLighting = !IsLighting;
+
+		Server_SetFlashLight(bToggleLighting);
 	}
 }
 
@@ -343,7 +394,6 @@ void AWCharacter::Server_SetCrouch_Implementation(bool bNewCrouch)
 {
 	if (IsCrouching == bNewCrouch) return;
 
-	UE_LOG(LogTemp, Warning, TEXT("[Server] SetCrouch: %s"), bNewCrouch ? TEXT("True") : TEXT("False"));
 
 	IsCrouching = bNewCrouch;
 	OnRep_IsCrouching();
@@ -369,18 +419,63 @@ void AWCharacter::OnRep_IsCrouching()
 	}
 }
 
+void AWCharacter::Server_RequestDeath_Implementation()
+{
+	UE_LOG(LogTemp, Warning, TEXT("[SERVER] Server_RequestDeath_Implementation On"));
+
+	if (PlayerStat)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[SERVER] Now HP: %.1f"), PlayerStat->CurStat.CurHP);
+	}
+
+	if (PlayerStat && PlayerStat->CurStat.CurHP <= 0 && !bIsDead)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[SERVER] Death Condition Complete. HandleDeath On"));
+		HandleDeath();
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[SERVER] Death Condition is Null or Already Deathstate"));
+	}
+}
+
+void AWCharacter::Server_SetFlashLight_Implementation(bool bNewFlashLight)
+{
+	IsLighting = bNewFlashLight;
+	OnRep_IsFlashLighting();
+}
+
+void AWCharacter::OnRep_IsFlashLighting()
+{
+	if (FlashLight)
+	{
+		FlashLight->SetVisibility(IsLighting);
+	}
+}
+
 void AWCharacter::OnRep_IsDead()
 {
 	if (bIsDead)
 	{
 		GetMesh()->SetVisibility(false, true); // Mesh + 자식 숨기기
-		
-		if (IsLocallyControlled() && DeathCamera && Camera)
+		Camera->Deactivate();
+		DeathCamera->Activate();
+
+		if (IsLocallyControlled())
 		{
-			Camera->Deactivate();
-			DeathCamera->Activate();
+			AController* C = GetController();
+			if (!C)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("[Client] GetController() is null in OnRep_IsDead"));
+				return;
+			}
+			if (AWPlayerController* PC = Cast<AWPlayerController>(GetController()))
+			{
+				PC->SetDeathInputMode();
+			}
 		}
 	}
+
 }
 
 
@@ -391,6 +486,7 @@ void AWCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(AWCharacter, IsCrouching);
 	DOREPLIFETIME(AWCharacter, IsHiding);
 	DOREPLIFETIME(AWCharacter, bIsDead);
+	DOREPLIFETIME(AWCharacter, IsLighting);
 }
 
 void AWCharacter::OnHitByMonster(float Damage)
@@ -401,10 +497,11 @@ void AWCharacter::OnHitByMonster(float Damage)
 	{
 		PlayerStat->DecreaseHP(Damage);
 
+
 		if (PlayerStat->CurStat.CurHP <= 0)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("Player Dead"));
-			HandleDeath();
+
+			Server_RequestDeath();
 		}
 	}
 }
@@ -416,12 +513,6 @@ void AWCharacter::OnHitByFall(float Damage)
 	if (PlayerStat)
 	{
 		PlayerStat->DecreaseHP(Damage);
-
-		if (PlayerStat->CurStat.CurHP <= 0)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Player died from falling."));
-			HandleDeath();
-		}
 	}
 }
 

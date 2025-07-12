@@ -64,6 +64,19 @@ public:
 	void Extract(const FInputActionValue& Value);
 
 	UFUNCTION()
+	void ChangeView(const FInputActionValue& Value);
+	
+	UFUNCTION()
+	void FlashLight(const FInputActionValue& Value);
+
+	UFUNCTION()
+	void SetDeathInputMode();
+
+	UFUNCTION()
+	void SetDefaultInputMode();
+
+
+	UFUNCTION()
 	void AdjustCatchRange(const FInputActionValue& Value);
 
 	/*--------------------------------------------------------------------------------
@@ -125,7 +138,19 @@ public:
 	TObjectPtr<UInputAction> IA_CatchRanget;
 
 	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> IA_ChangeView;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> IA_Light;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputMappingContext> IMC_Default;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputMappingContext> IMC_Death;
+
+	TArray<ACharacter*> AlivePlayers;
+	int32 CurrentSpectateIndex = 0;
 
 public:
 	virtual void OnPossess(APawn* InPawn) override;
