@@ -9,6 +9,7 @@
 #include "InputActionValue.h"
 #include "WCharacter.h"
 #include "WMainWidget.h"
+#include "WInterface.h"
 
 #include "WPlayerController.generated.h"
 
@@ -75,6 +76,7 @@ public:
 	UFUNCTION()
 	void SetDefaultInputMode();
 
+	void RequestPushCart(AActor* CartActor, const FVector& TargetLocation);
 
 	UFUNCTION()
 	void AdjustCatchRange(const FInputActionValue& Value);
@@ -93,6 +95,9 @@ public:
 	void ServerHandleOnGrabInput(bool SIsGrab);
 	UFUNCTION(Server, Reliable)
 	void ServerHandleOffGrabInput(bool SIsGrab);
+
+	UFUNCTION(Server, Reliable)
+	void Server_RequestPushCart(AActor* Cart, const FVector& TargetLocation);
 
 
 	/*--------------------------------------------------------------------------------

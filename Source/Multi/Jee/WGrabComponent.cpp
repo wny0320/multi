@@ -3,6 +3,7 @@
 
 #include "WGrabComponent.h"
 #include "WItem.h"
+#include "WCart.h"
 #include "EngineUtils.h"
 #include "Net/UnrealNetwork.h"
 
@@ -48,10 +49,13 @@ void UWGrabComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActor
     if (!GrabbedActor) return;
 
     if (!GrabbedActor->FindComponentByClass<UWGrabTargetComponent>()) return;
-
-    if (PhysicsHandle && GrabbedComponent)
+    if (GetOwner()->HasAuthority())
     {
-        PhysicsHandle->SetTargetLocationAndRotation(TargetGrabLocation, FRotator::ZeroRotator);
+        if (PhysicsHandle && GrabbedComponent)
+        {
+            PhysicsHandle->SetTargetLocationAndRotation(TargetGrabLocation, FRotator::ZeroRotator);
+            UE_LOG(LogTemp, Warning, TEXT("[SERVER Tick] GrabbedComponent: %s"), PhysicsHandle->GrabbedComponent ? *PhysicsHandle->GrabbedComponent->GetName() : TEXT("None"));
+        }
     }
 }
 
@@ -107,7 +111,6 @@ void UWGrabComponent::TraceforGrabTarget()
     TargetParam.AddObjectTypesToQuery(Grabbable);
     Params.AddIgnoredActor(GetOwner());
    
-    UE_LOG(LogTemp, Warning, TEXT("TraceforGrabTarget On!"));
 
 
     if (GetWorld()->LineTraceSingleByObjectType(Hit, Start, End, TargetParam, Params))
@@ -116,21 +119,17 @@ void UWGrabComponent::TraceforGrabTarget()
 
         AActor* HitActor = Hit.GetActor();
         if (!HitActor) return;
-        if (Hit.GetActor())
-        {
-            UE_LOG(LogTemp, Warning, TEXT("HitActor: %s"), *Hit.GetActor()->GetName());
-        }
-        else
-        {
-            UE_LOG(LogTemp, Error, TEXT("HitActor is nullptr!"));
-        }
 
         UWGrabTargetComponent* Target = HitActor->FindComponentByClass<UWGrabTargetComponent>();
 
         UPrimitiveComponent* HitComp = Cast<UPrimitiveComponent>(Hit.GetComponent());
 
+        UE_LOG(LogTemp, Warning, TEXT("HitActor: %s"), HitActor ? *HitActor->GetName() : TEXT("null"));
+        UE_LOG(LogTemp, Warning, TEXT("HitComp: %s"), HitComp ? *HitComp->GetName() : TEXT("null"));
+
         HitComp->GetCenterOfMass();
         HitComp->SetSimulatePhysics(true);
+        UE_LOG(LogTemp, Warning, TEXT("SimulatePhysics: %s"), HitComp->IsSimulatingPhysics() ? TEXT("YES") : TEXT("NO"));
 
         PhysicsHandle->GrabComponentAtLocationWithRotation(
             HitComp,
@@ -138,17 +137,25 @@ void UWGrabComponent::TraceforGrabTarget()
             HitComp->GetComponentLocation(),
             HitComp->GetComponentRotation()
         );
+        UE_LOG(LogTemp, Warning, TEXT("Grab 성공 여부: %s"), PhysicsHandle->GrabbedComponent ? TEXT("YES") : TEXT("NO"));
 
         GrabbedActor = HitActor;
         GrabbedComponent = HitComp;
         TargetGrabLocation = HitComp->GetComponentLocation();
         bIsGrabbing = true;
 
+        if (AWCart* Cart = Cast<AWCart>(HitActor))
+        {
+            if (UWPushableComponent* PushComp = Cart->FindComponentByClass<UWPushableComponent>())
+            {
+                PushComp->InitFromCharacter(Char);
+                PushComp->bShouldPush = true;
+
+                UE_LOG(LogTemp, Warning, TEXT("[Grab] PushComp InitFromCharacter 호출됨!"));
+            }
+        }
     }
-    else
-    {
-        UE_LOG(LogTemp, Warning, TEXT("Linetrace miss"));
-    }
+
 }
 void UWGrabComponent::ReleaseGrab()
 {

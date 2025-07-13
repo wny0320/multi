@@ -169,7 +169,8 @@ public:
 	UFUNCTION()
 	void OnRep_IsFlashLighting();
 
-
+	UFUNCTION(Server, Reliable)
+	void Server_RequestPushCart(AActor* TargetCart);
 
 	void OnRep_PlayerState();
 

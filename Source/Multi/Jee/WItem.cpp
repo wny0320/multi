@@ -3,6 +3,8 @@
 
 #include "WItem.h"
 #include "Net/UnrealNetwork.h"
+#include "WGrabComponent.h"
+#include "WInterface.h"
 
 // Sets default values
 AWItem::AWItem()
@@ -69,3 +71,32 @@ void AWItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimePr
 	DOREPLIFETIME(AWItem, CurStat);
 }
 
+void AWItem::OnLeftMouseClick_Implementation(AActor* ClickedBy)
+{
+	if (!ClickedBy) return;
+
+	APawn* ClickedPawn = Cast<APawn>(ClickedBy);
+
+	UWGrabComponent* GrabComp = ClickedPawn->FindComponentByClass<UWGrabComponent>();
+	if (GrabComp)
+	{
+		GrabComp->TryGrab();
+	}
+}
+
+void AWItem::OffLeftMouseClick_Implementation(AActor* ClickedBy)
+{
+	if (UWGrabComponent* GrabComp = ClickedBy->FindComponentByClass<UWGrabComponent>())
+	{
+		GrabComp->PutGrab(); // ¶Ç´Â ReleaseGrab()
+	}
+}
+bool AWItem::CanBeGrabbed_Implementation() const
+{
+	return true;
+}
+
+bool AWItem::CanBePushed_Implementation() const
+{
+	return false;
+}

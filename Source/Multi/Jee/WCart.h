@@ -9,14 +9,16 @@
 #include "PhysicsEngine/PhysicsHandleComponent.h"
 #include "WPlayerState.h"
 #include "WCharacter.h"
-#include "WGrabTargetComponent.h"
 #include "WPushableComponent.h"
+#include "WInterface.h"
 #include "WCart.generated.h"
 
+class UWGrabTargetComponent;
+class UWGrabComponent;
 
 
 UCLASS()
-class MULTI_API AWCart : public AActor
+class MULTI_API AWCart : public AActor, public IWInterface
 {
 	GENERATED_BODY()
 	
@@ -28,11 +30,12 @@ public:
 	UBoxComponent* CartCollision;
 
 	UPROPERTY(EditAnywhere, Category = "CartBody", BlueprintReadWrite)
-	UStaticMeshComponent* CartBody;
+	UStaticMeshComponent* Cart;
 
-	UPROPERTY(EditAnywhere, Category = "Grab", BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, Category = "Pushable", BlueprintReadWrite)
+	UWGrabComponent* GrabComp;
+	UPROPERTY(EditAnywhere, Category = "Pushable", BlueprintReadWrite)
 	UWGrabTargetComponent* GrabTargetComp;
-
 	UPROPERTY(EditAnywhere, Category = "Pushable", BlueprintReadWrite)
 	UWPushableComponent* PushableComp;
 
@@ -46,4 +49,9 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+public:
+
+	virtual void OnLeftMouseClick_Implementation(AActor* ClickedBy) override;
+
+	virtual void OffLeftMouseClick_Implementation(AActor* ClickedBy) override;
 };

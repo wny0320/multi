@@ -10,9 +10,10 @@
 #include "Net/UnrealNetwork.h"
 #include "WPlayerState.h"
 #include "WCharacter.h"
-#include "WItem.h"
 #include "WGrabTargetComponent.h"
 #include "WGrabComponent.generated.h"
+
+class AWItem;
 
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )

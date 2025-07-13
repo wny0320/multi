@@ -7,6 +7,7 @@
 #include "WCharacter.h"
 #include "WGameState.h"
 #include "EngineUtils.h"
+#include "WPushableComponent.h"
 #include "WGrabComponent.h"
 
 
@@ -29,9 +30,7 @@ void AWPlayerController::BeginPlay()
 
 			if (AWPlayerState* PS = GetPlayerState<AWPlayerState>())
 			{
-				// 서버든 클라이언트든 둘 다 MainWidgetRef 설정
 				PS->MainWidgetRef = MainWidget;
-				UE_LOG(LogTemp, Warning, TEXT("MainWidgetRef successfully set on %s"), HasAuthority() ? TEXT("Server") : TEXT("Client"));
 			}
 		}
 	}
@@ -159,28 +158,62 @@ void AWPlayerController::Map(const FInputActionValue& Value)
 //--------------------------------------------------------------------------------
 void AWPlayerController::OnGrab(const FInputActionValue& Value)
 {
+	if (!IsLocalController()) return;
 
-	if (AWCharacter* Char = Cast<AWCharacter>(GetPawn()))
-	{
-		Char->HandleOnGrabInput(true);
-	}
+	ACharacter* Char = GetCharacter();
+	if (!Char) return;
 
-	if (IsLocalController())
+	UCameraComponent* Camera = Char->FindComponentByClass<UCameraComponent>();
+	if (!Camera) return;
+
+	FVector Start = Camera->GetComponentLocation();
+	FVector End = Start + Camera->GetForwardVector() * 500.f;
+
+	FHitResult Hit;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
 	{
-		ServerHandleOnGrabInput(true);
+		AActor* HitActor = Hit.GetActor();
+		UE_LOG(LogTemp, Warning, TEXT("HitActor: %s"), *HitActor->GetName());
+		if (HitActor && HitActor->GetClass()->ImplementsInterface(UWInterface::StaticClass()))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("HitActor implements IWInterface"));
+			IWInterface::Execute_OnLeftMouseClick(HitActor, Char);
+
+			FVector TargetLocation = Char->GetActorLocation();
+			RequestPushCart(HitActor, TargetLocation);
+		}
 	}
 }
 
 void AWPlayerController::OffGrab(const FInputActionValue& Value)
 {
 
-	if (AWCharacter* Char = Cast<AWCharacter>(GetPawn()))
+	if (!IsLocalController()) return;
+
+	ACharacter* Char = GetCharacter();
+	if (!Char) return;
+
+	UCameraComponent* Camera = Char->FindComponentByClass<UCameraComponent>();
+	if (!Camera) return;
+
+	FVector Start = Camera->GetComponentLocation();
+	FVector End = Start + Camera->GetForwardVector() * 500.f;
+
+	FHitResult Hit;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
 	{
-		Char->HandleOffGrabInput(false);
-	}
-	if (IsLocalController())
-	{
-		ServerHandleOffGrabInput(false);
+		AActor* HitActor = Hit.GetActor();
+		if (HitActor && HitActor->GetClass()->ImplementsInterface(UWInterface::StaticClass()))
+		{
+			// 인터페이스 이벤트 실행
+			IWInterface::Execute_OffLeftMouseClick(HitActor, Char);
+		}
 	}
 
 }
@@ -280,6 +313,8 @@ void AWPlayerController::SetDefaultInputMode()
 }
 
 
+
+
 //--------------------------------------------------------------------------------
 
 void AWPlayerController::AdjustCatchRange(const FInputActionValue& Value)
@@ -296,6 +331,21 @@ void AWPlayerController::AdjustCatchRange(const FInputActionValue& Value)
 				PS->Server_AdjustCatchRange(ScrollDelta);
 			}
 		}
+	}
+}
+
+void AWPlayerController::RequestPushCart(AActor* Cart, const FVector& TargetLocation)
+{
+	Server_RequestPushCart(Cart, TargetLocation);
+}
+
+void AWPlayerController::Server_RequestPushCart_Implementation(AActor* CartActor, const FVector& TargetLocation)
+{
+	if (!CartActor) return;
+
+	if (UWPushableComponent* PushComp = CartActor->FindComponentByClass<UWPushableComponent>())
+	{
+		PushComp->BeginPush(TargetLocation);
 	}
 }
 

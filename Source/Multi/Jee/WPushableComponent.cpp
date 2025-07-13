@@ -3,6 +3,7 @@
 
 #include "WPushableComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Camera/CameraComponent.h"
 
 // Sets default values for this component's properties
 UWPushableComponent::UWPushableComponent()
@@ -12,6 +13,9 @@ UWPushableComponent::UWPushableComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 
 	SetIsReplicatedByDefault(true);
+    bShouldPush = false;
+
+    Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 }
 
 // Called when the game starts
@@ -22,41 +26,73 @@ void UWPushableComponent::BeginPlay()
 	
 	
 }
+void UWPushableComponent::InitFromCharacter(AWCharacter* InChar)
+{
+    Char = InChar;
+    if (Char)
+    {
+        Camera = Char->Camera;
+        if (!Camera)
+        {
+            UE_LOG(LogTemp, Error, TEXT("[PushableComponent] Char는 있음! 하지만 Camera는 nullptr임"));
+        }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT("[PushableComponent] Char, Camera 초기화 성공!"));
+        }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("[PushableComponent] Char 자체가 nullptr임"));
+    }
+}
 
 
 // Called every frame
 void UWPushableComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-
-	
-}
-
-void UWPushableComponent::PushTowards(const FVector& TargetLocation)
-{
-    if (GetOwnerRole() == ROLE_Authority)
+    if (!Char || !Char->Camera)
     {
-        if (UPrimitiveComponent* RootComp = Cast<UPrimitiveComponent>(GetOwner()->GetRootComponent()))
-        {
-            if (RootComp->IsSimulatingPhysics())
-            {
-                FVector Direction = (TargetLocation - RootComp->GetComponentLocation()).GetSafeNormal();
-                RootComp->AddForce(Direction * PushForce, NAME_None, true);
+        //UE_LOG(LogTemp, Error, TEXT("[PushableComponent] Char 또는 Camera가 nullptr입니다."));
+        return;
+    }
 
-                ReplicatedTargetLocation = TargetLocation;
-            }
+    if (bShouldPush && GetOwnerRole() == ROLE_Authority)
+    {
+        if (AActor* Owner = GetOwner())
+        {
+            //FVector Direction = (PushTarget - Owner->GetActorLocation()).GetSafeNormal();
+            FVector ForwardDir = Char->Camera->GetForwardVector();
+            FVector Force = ForwardDir * PushForce;
+            Owner->AddActorWorldOffset(Force * DeltaTime, true);
         }
     }
-    else
+
+}
+
+void UWPushableComponent::BeginPush(const FVector& TargetLocation)
+{
+    PushTarget = TargetLocation;
+    bShouldPush = true;
+
+    if (GetOwnerRole() < ROLE_Authority)
     {
         Server_PushTowards(TargetLocation);
     }
 }
 
+void UWPushableComponent::EndPush()
+{
+    bShouldPush = false;
+}
+
+
+
 void UWPushableComponent::Server_PushTowards_Implementation(const FVector& TargetLocation)
 {
-    PushTowards(TargetLocation);
+    BeginPush(TargetLocation);
 }
 
 void UWPushableComponent::OnRep_TargetLocation()

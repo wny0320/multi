@@ -11,10 +11,13 @@
 #include "Net/UnrealNetwork.h"
 #include "ST_ItemCurStat.h"
 #include "ST_ItemStat.h"
+#include "WInterface.h"
 #include "WItem.generated.h"
 
+class UWGrabComponent;
+
 UCLASS()
-class MULTI_API AWItem : public AActor
+class MULTI_API AWItem : public AActor, public IWInterface
 {
 	GENERATED_BODY()
 	
@@ -54,4 +57,8 @@ public:
 
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void OnLeftMouseClick_Implementation(AActor* ClickedBy) override;
+	virtual void OffLeftMouseClick_Implementation(AActor* ClickedBy) override;
+	virtual bool CanBeGrabbed_Implementation() const override;
+	virtual bool CanBePushed_Implementation() const override;
 };

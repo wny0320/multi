@@ -6,6 +6,8 @@
 #include "WExtractionButton.h"
 #include "WPlayerController.h"
 #include "WGrabComponent.h" 
+#include "WCart.h"
+
 
 // Sets default values
 AWCharacter::AWCharacter()
@@ -419,6 +421,14 @@ void AWCharacter::OnRep_IsFlashLighting()
 	if (FlashLight)
 	{
 		FlashLight->SetVisibility(IsLighting);
+	}
+}
+
+void AWCharacter::Server_RequestPushCart_Implementation(AActor* TargetCart)
+{
+	if (AWPlayerController* PC = Cast<AWPlayerController>(GetController()))
+	{
+		PC->Server_RequestPushCart(TargetCart, GetActorLocation());
 	}
 }
 
