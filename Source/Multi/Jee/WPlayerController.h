@@ -9,6 +9,7 @@
 #include "InputActionValue.h"
 #include "WCharacter.h"
 #include "WMainWidget.h"
+#include "../Kang/Widgets/ChatWidgetBase.h"
 #include "WInterface.h"
 
 #include "WPlayerController.generated.h"
@@ -98,6 +99,25 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_RequestPushCart(AActor* Cart, const FVector& TargetLocation);
+
+	/*--------------------------------------------------------------------------------
+									network for console widget
+	--------------------------------------------------------------------------------*/
+	UFUNCTION(Server, Reliable, WithValidation)
+	void C2S_Request(const FText& Message);
+	bool C2S_Request_Validate(class FText const&);
+	void C2S_Request_Implementation(class FText const& Message);
+
+	UFUNCTION(Client, Reliable)
+	void S2C_Request(const FText& Message);
+	void S2C_Request_Implementation(class FText const& Message);
+
+
+	/*--------------------------------------------------------------------------------
+									console widget for hud
+	--------------------------------------------------------------------------------*/
+	UPROPERTY(VisibleAnywhere, Category = "UI", BlueprintReadWrite)
+	TObjectPtr<UChatWidgetBase> ChatWidgetObject;
 
 
 	/*--------------------------------------------------------------------------------

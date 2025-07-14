@@ -426,3 +426,27 @@ void AWPlayerController::UpdateLevelMoneyUI()
 		}
 	}
 }
+
+bool AWPlayerController::C2S_Request_Validate(FText const&)
+{
+	return true;
+}
+
+void AWPlayerController::C2S_Request_Implementation(FText const& Message)
+{/*
+	int32 PlayerId = PlayerState->GetPlayerId();
+
+	UDialogManagerGISubsystem* DialogMgr = GetGameInstance()->GetSubsystem<UDialogManagerGISubsystem>();
+	if (DialogMgr)
+	{
+		DialogMgr->CallLLMAPI(Message.ToString(), PlayerId, this);
+	}*/
+}
+
+void AWPlayerController::S2C_Request_Implementation(FText const& Message)
+{
+	if (ChatWidgetObject)
+	{
+		ChatWidgetObject->StartTypingEffect(Message.ToString());
+	}
+}
