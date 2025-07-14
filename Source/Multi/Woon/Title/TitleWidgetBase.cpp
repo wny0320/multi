@@ -8,6 +8,7 @@
 #include "Components/Border.h"
 #include "TitlePlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Http.h"
 
 void UTitleWidgetBase::NativeConstruct()
 {
@@ -55,6 +56,8 @@ void UTitleWidgetBase::HostGame()
 {
 	if (SetNickNameBorder)
 	{
+		IpAddressTextBox->SetVisibility(ESlateVisibility::Collapsed);
+		IpAddressTextBox->SetText(FText::GetEmpty());
 		SetNickNameBorder->SetVisibility(ESlateVisibility::Visible);
 		bIsHostFlag = true;
 	}
@@ -64,6 +67,7 @@ void UTitleWidgetBase::JoinGame()
 {
 	if (SetNickNameBorder)
 	{
+		IpAddressTextBox->SetVisibility(ESlateVisibility::Visible);
 		SetNickNameBorder->SetVisibility(ESlateVisibility::Visible);
 		bIsHostFlag = false;
 	}
@@ -93,7 +97,6 @@ void UTitleWidgetBase::NicknameConfirm()
 {
 	if (IsValid(SetNickNameBorder))
 	{
-		UMyGameInstance* GI = Cast<UMyGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 		if (IsValid(NicknameTextBox))
 		{
 			if (NicknameTextBox->GetText().IsEmpty())
@@ -101,21 +104,18 @@ void UTitleWidgetBase::NicknameConfirm()
 				UE_LOG(LogTemp, Warning, TEXT("Nickname Text Is Empty"));
 				return;
 			}
-			if (IsValid(GI))
+			if (bIsHostFlag == true)
 			{
-				if (bIsHostFlag == true)
-				{
-					UE_LOG(LogTemp, Warning, TEXT("Host"));
-					GI->UserNickname = NicknameTextBox->GetText().ToString();
-					UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("W_LobbyMap")), true, TEXT("listen"));
-				}
-				else
-				{
-					UE_LOG(LogTemp, Warning, TEXT("Connect"));
-					GI->UserNickname = NicknameTextBox->GetText().ToString();
-					FString OptionsString = FString::Printf(TEXT("?Nickname=%s"), *GI->UserNickname);
-					UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("127.0.0.1")), true, OptionsString);
-				}
+				UE_LOG(LogTemp, Warning, TEXT("Host"));
+				NicknameTextBox->GetText().ToString(); // DB 닉네임 설정 기능 추가해야함
+				FetchExternalIP();
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Connect"));
+				NicknameTextBox->GetText().ToString(); // DB 닉네임 설정 기능 추가해야함
+				FString OptionsString = FString::Printf(TEXT("?Nickname=%s"), NULL);
+				UGameplayStatics::OpenLevel(GetWorld(), FName(IpAddressTextBox->GetText().ToString()), true, OptionsString);
 			}
 		}
 	}
@@ -131,4 +131,33 @@ void UTitleWidgetBase::NicknameCancel()
 		}
 		SetNickNameBorder->SetVisibility(ESlateVisibility::Collapsed);
 	}
+}
+
+void UTitleWidgetBase::FetchExternalIP()
+{
+	// HTTP 요청 객체 생성
+	TSharedRef<IHttpRequest, ESPMode::ThreadSafe> HttpRequest = FHttpModule::Get().CreateRequest();
+	HttpRequest->SetURL("https://api.ipify.org"); // IP를 텍스트로 반환해주는 간단한 서비스
+	HttpRequest->SetVerb("GET");
+
+	// 요청 완료 시 호출될 람다 함수 바인딩
+	HttpRequest->OnProcessRequestComplete().BindLambda([this](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+		{
+			if (bWasSuccessful && Response.IsValid() && Response->GetResponseCode() == 200)
+			{
+				FString ExternalIP = Response->GetContentAsString();
+				UE_LOG(LogTemp, Warning, TEXT("My External IP is: %s"), *ExternalIP);
+
+				IpAddress = ExternalIP;
+
+				UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("W_LobbyMap")), true, TEXT("listen"));
+			}
+			else
+			{
+				UE_LOG(LogTemp, Error, TEXT("Failed to fetch external IP."));
+			}
+		});
+
+	// 요청 보내기
+	HttpRequest->ProcessRequest();
 }

@@ -39,6 +39,9 @@ public:
 	TObjectPtr<UEditableTextBox> NicknameTextBox;
 
 	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<UEditableTextBox> IpAddressTextBox;
+
+	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<UButton> NicknameConfirmButton;
 
 	UPROPERTY(meta = (BindWidgetOptional), VisibleAnywhere, BlueprintReadOnly, Category = "UI")
@@ -49,6 +52,9 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Data")
 	uint8 bIsHostFlag : 1 = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Data")
+	FString IpAddress;
 
 	virtual void NativeConstruct() override;
 
@@ -75,4 +81,7 @@ public:
 
 	UFUNCTION()
 	void NicknameCancel();
+
+	UFUNCTION()
+	void FetchExternalIP();
 };
