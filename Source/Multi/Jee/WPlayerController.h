@@ -119,7 +119,8 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "UI", BlueprintReadWrite)
 	TObjectPtr<UChatWidgetBase> ChatWidgetObject;
 
-
+	UFUNCTION(BlueprintImplementableEvent)
+	void CloseConsoleWidget();
 	/*--------------------------------------------------------------------------------
 									Value Input Action
 	--------------------------------------------------------------------------------*/

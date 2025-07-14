@@ -61,7 +61,14 @@ void UChatWidgetBase::OnCommittedEvent(const FText& Text, ETextCommit::Type Comm
 			AWPlayerController* PC = Cast<AWPlayerController>(GetOwningPlayer());
 			if (PC)
 			{
-				PC->C2S_Request(FText::FromString(PureUserInput));
+				if (PureUserInput == "cmd exit")
+				{
+					PC->CloseConsoleWidget();
+				}
+				else
+				{
+					PC->C2S_Request(FText::FromString(PureUserInput));
+				}
 			}
 			AddMessage(UserInputText->GetText());
 			UserInputText->SetText(FText::GetEmpty());

@@ -69,6 +69,7 @@ public:
 	/*UFUNCTION()
 	void OnDialogUpdated();*/
 
+	UFUNCTION(BlueprintCallable)
 	void StartTypingEffect(const FString& InText);
 private:
 	/*UPROPERTY()

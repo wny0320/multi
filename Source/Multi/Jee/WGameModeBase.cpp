@@ -52,4 +52,6 @@ void AWGameModeBase::ExcuteCommand(FText const& ReceivedCommand)
 		FString MapArg = Tokens[1].ToLower();
 		ChangeMap(FName(*MapArg));
 	}
+
+
 }
