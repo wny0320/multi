@@ -54,7 +54,7 @@ void UWGrabComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActor
         if (PhysicsHandle && GrabbedComponent)
         {
             PhysicsHandle->SetTargetLocationAndRotation(TargetGrabLocation, FRotator::ZeroRotator);
-            UE_LOG(LogTemp, Warning, TEXT("[SERVER Tick] GrabbedComponent: %s"), PhysicsHandle->GrabbedComponent ? *PhysicsHandle->GrabbedComponent->GetName() : TEXT("None"));
+            // UE_LOG(LogTemp, Warning, TEXT("[SERVER Tick] GrabbedComponent: %s"), PhysicsHandle->GrabbedComponent ? *PhysicsHandle->GrabbedComponent->GetName() : TEXT("None"));
         }
     }
 }
@@ -75,6 +75,7 @@ void UWGrabComponent::PutGrab()
 {
     if (GetOwner()->HasAuthority())
     {
+        UE_LOG(LogTemp, Warning, TEXT("PutGrab"));
         ReleaseGrab();
     }
     else

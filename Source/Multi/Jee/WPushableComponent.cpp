@@ -4,6 +4,7 @@
 #include "WPushableComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Camera/CameraComponent.h"
+#include "WGrabComponent.h"
 
 // Sets default values for this component's properties
 UWPushableComponent::UWPushableComponent()
@@ -86,6 +87,14 @@ void UWPushableComponent::BeginPush(const FVector& TargetLocation)
 void UWPushableComponent::EndPush()
 {
     bShouldPush = false;
+
+    if (Char)
+    {
+        if (UWGrabComponent* GrabComp = Char->FindComponentByClass<UWGrabComponent>())
+        {
+            GrabComp->PutGrab(); // 이 함수는 GrabComponent 내에 구현되어 있어야 함
+        }
+    }
 }
 
 

@@ -54,7 +54,10 @@ public:
 	bool IsDying;
 
 	UPROPERTY(ReplicatedUsing = OnRep_IsDead)
-	bool bIsDead;
+	bool bIsDead = false;
+
+	//UPROPERTY(ReplicatedUsing = OnRep_IsRespawned)
+	//bool bIsRespawned = false;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "State", ReplicatedUsing = OnRep_IsFlashLighting)
 	bool IsLighting;
@@ -163,6 +166,18 @@ public:
 	UFUNCTION()
 	void OnRep_IsDead();
 
+	UFUNCTION()
+	void HandleDeath_Internal();
+
+	//UFUNCTION()
+	//void OnRep_IsRespawned();
+
+	//UFUNCTION(NetMulticast, Reliable)
+	//void Multicast_SetMeshVisible(bool bVisible);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ApplyRespawnMesh();
+
 	UFUNCTION(Server, Reliable)
 	void Server_SetFlashLight(bool bNewFlashLight);
 
@@ -171,6 +186,7 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_RequestPushCart(AActor* TargetCart);
+
 
 	void OnRep_PlayerState();
 

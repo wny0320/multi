@@ -3,6 +3,8 @@
 
 #include "WHead.h"
 #include "Net/UnrealNetwork.h"
+#include "WGrabComponent.h"
+
 
 // Sets default values
 AWHead::AWHead()
@@ -45,5 +47,29 @@ void AWHead::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+}
+
+void AWHead::OnLeftMouseClick_Implementation(AActor* ClickedBy)
+{
+	if (ACharacter* Char = Cast<ACharacter>(ClickedBy))
+	{
+		if (UWGrabComponent* GrabComp = Char->FindComponentByClass<UWGrabComponent>())
+		{
+			GrabComp->TryGrab();
+			UE_LOG(LogTemp, Warning, TEXT("[AWHead] Grabbed by %s"), *Char->GetName());
+		}
+	}
+}
+
+void AWHead::OffLeftMouseClick_Implementation(AActor* ClickedBy)
+{
+	if (ACharacter* Char = Cast<ACharacter>(ClickedBy))
+	{
+		if (UWGrabComponent* GrabComp = Char->FindComponentByClass<UWGrabComponent>())
+		{
+			GrabComp->PutGrab();
+			UE_LOG(LogTemp, Warning, TEXT("[AWHead] Released by %s"), *Char->GetName());
+		}
+	}
 }
 

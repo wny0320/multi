@@ -47,7 +47,9 @@ AWCharacter::AWCharacter()
 	FlashLight->SetupAttachment(GetMesh());
 	FlashLight->SetVisibility(false);
 
+	GetMesh()->SetIsReplicated(true);
 	GetMesh()->SetupAttachment(GetCapsuleComponent());
+	
 
 	IsRunning = false;
 	IsCrouching = false;
@@ -59,6 +61,7 @@ AWCharacter::AWCharacter()
 void AWCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
 
 	PlayerStat = GetPlayerState<AWPlayerState>();
 
@@ -79,7 +82,7 @@ void AWCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	GetMesh()->PrimaryComponentTick.bCanEverTick = false;
+	//GetMesh()->PrimaryComponentTick.bCanEverTick = false;
 
 	if (!PlayerStat || !IsLocallyControlled()) return;
 
@@ -265,6 +268,7 @@ void AWCharacter::HandleDeath(bool bNewDead)
 	{
 		Server_SetDeath(bNewDead);
 	}
+
 }
 
 void AWCharacter::HandleSetFlashLightInput(bool bNewTurnLight)
@@ -355,19 +359,27 @@ void AWCharacter::OnRep_IsCrouching()
 
 void AWCharacter::Server_SetDeath_Implementation(bool bNewDead)
 {
-	if (bIsDead == bNewDead) return;
 
-	IsDying = bNewDead;
-	bIsDead = bNewDead;
+	if (bIsDead) return;
+
+	bIsDead = true;     
+	HandleDeath_Internal();
+
 }
 void AWCharacter::OnRep_IsDead()
 {
-	UE_LOG(LogTemp, Warning, TEXT("[OnRep_IsDead] %s"), *GetName());
+	if (bIsDead)
+	{
+		HandleDeath_Internal();
+	}
+}
+void AWCharacter::HandleDeath_Internal()
+{
+	UE_LOG(LogTemp, Warning, TEXT("[HandleDeath_Internal] %s"), *GetName());
 
-	if (!bIsDead) return;
-
-	GetMesh()->SetVisibility(false, true);
+	GetMesh()->SetVisibility(false);
 	GetCharacterMovement()->DisableMovement();
+	Server_SetFlashLight(false);
 
 	AController* PC = GetController();
 
@@ -389,10 +401,7 @@ void AWCharacter::OnRep_IsDead()
 	// 서버 전용 로직
 	if (HasAuthority())
 	{
-		if (PC)
-		{
-			PC->UnPossess();
-		}
+		if (PC) PC->UnPossess();
 
 		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
@@ -407,6 +416,35 @@ void AWCharacter::OnRep_IsDead()
 				SpawnHead->DeadPlayerController = PC;
 			}
 		}
+	}
+}
+
+//void AWCharacter::OnRep_IsRespawned()
+//{
+//	if (bIsRespawned)
+//	{
+//		Multicast_SetMeshVisible(true);  // OK
+//	}
+//}
+//
+//void AWCharacter::Multicast_SetMeshVisible_Implementation(bool bVisible)
+//{
+//	if (IsLocallyControlled())
+//	{
+//		GetMesh()->SetVisibility(true);
+//	}
+//
+//}
+void AWCharacter::Multicast_ApplyRespawnMesh_Implementation()
+{
+	if (USkeletalMeshComponent* MeshComp = GetMesh())
+	{
+		USkeletalMesh* MeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Engine/EngineMeshes/SkeletalCube.SkeletalCube"));
+		if (MeshAsset)
+		{
+			MeshComp->SetSkeletalMesh(MeshAsset);
+		}
+
 	}
 }
 
@@ -443,6 +481,7 @@ void AWCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(AWCharacter, IsHiding);
 	DOREPLIFETIME(AWCharacter, bIsDead);
 	DOREPLIFETIME(AWCharacter, IsLighting);
+	//DOREPLIFETIME(AWCharacter, bIsRespawned);
 }
 
 void AWCharacter::OnHitByMonster(float Damage)
@@ -472,15 +511,34 @@ void AWCharacter::OnHitByFall(float Damage)
 	if (PlayerStat)
 	{
 		PlayerStat->DecreaseHP(Damage);
+
+		if (HasAuthority() && PlayerStat->CurStat.CurHP <= 0 && !bIsDead)
+		{
+			Server_SetDeath(true);
+		}
+		else if (IsLocallyControlled() && PlayerStat->CurStat.CurHP <= 0 && !bIsDead)
+		{
+			HandleDeath(true);
+		}
 	}
 }
-
-
-
 
 void AWCharacter::OnRep_PlayerState()
 {
 	Super::OnRep_PlayerState();
+
+
+	SetActorHiddenInGame(false);
+	GetMesh()->SetHiddenInGame(false);
+	GetMesh()->SetVisibility(true, true);
+	GetMesh()->bOwnerNoSee = false;
+	GetMesh()->bOnlyOwnerSee = false;
+
+	//if (bIsRespawned)
+	//{
+	//	Multicast_SetMeshVisible(true);
+	//}
+
 
 	PlayerStat = GetPlayerState<AWPlayerState>();
 	if (GrabComponent)
@@ -491,6 +549,18 @@ void AWCharacter::OnRep_PlayerState()
 void AWCharacter::PossessedBy(AController* NewController)
 {
     Super::PossessedBy(NewController);
+
+	SetActorHiddenInGame(false);
+	GetMesh()->SetHiddenInGame(false);
+	GetMesh()->SetVisibility(true, true);
+	GetMesh()->bOwnerNoSee = false;
+	GetMesh()->bOnlyOwnerSee = false;
+
+	//if (bIsRespawned)
+	//{
+	//	Multicast_SetMeshVisible(true);
+	//}
+
 
     PlayerStat = GetPlayerState<AWPlayerState>();
     if (GrabComponent)

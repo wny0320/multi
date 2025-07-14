@@ -7,10 +7,11 @@
 #include "Net/UnrealNetwork.h"
 #include "Components/StaticMeshComponent.h"
 #include "WGrabTargetComponent.h"
+#include "WInterface.h"
 #include "WHead.generated.h"
 
 UCLASS()
-class MULTI_API AWHead : public AActor
+class MULTI_API AWHead : public AActor, public IWInterface
 {
 	GENERATED_BODY()
 	
@@ -37,4 +38,7 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+public:
+	virtual void OnLeftMouseClick_Implementation(AActor* ClickedBy) override;
+	virtual void OffLeftMouseClick_Implementation(AActor* ClickedBy) override;
 };

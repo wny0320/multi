@@ -75,9 +75,17 @@ void AWCart::OnLeftMouseClick_Implementation(AActor* ClickedBy)
 
 void AWCart::OffLeftMouseClick_Implementation(AActor* ClickedBy)
 {
+	UE_LOG(LogTemp, Warning, TEXT("EndPush"));
 	if (UWPushableComponent* PushComp = FindComponentByClass<UWPushableComponent>())
 	{
 		PushComp->EndPush();
 	}
-}
 
+	if (ACharacter* Character = Cast<ACharacter>(ClickedBy))
+	{
+		if (UWGrabComponent* PlayerGrabComp = Character->FindComponentByClass<UWGrabComponent>())
+		{
+			PlayerGrabComp->PutGrab();
+		}
+	}
+}

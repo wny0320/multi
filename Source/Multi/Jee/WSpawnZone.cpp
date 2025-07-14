@@ -4,6 +4,8 @@
 #include "WSpawnZone.h"
 #include "WHead.h"
 #include "WCharacter.h"
+#include "Engine/SkeletalMesh.h"
+#include "UObject/ConstructorHelpers.h"
 #include "WPlayerController.h"
 
 // Sets default values
@@ -47,37 +49,24 @@ void AWSpawnZone::Tick(float DeltaTime)
 
 void AWSpawnZone::OnZoneOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-    UE_LOG(LogTemp, Warning, TEXT("Overlap On!"));
-
     if (!HasAuthority()) return;
 
     AWHead* OverlappingHead = Cast<AWHead>(OtherActor);
     if (!OverlappingHead || !OverlappingHead->DeadPlayerController) return;
-    UE_LOG(LogTemp, Warning, TEXT("Head is Overlapping!"));
 
     // 죽은 플레이어 찾기
     APlayerController* DeadPC = Cast<APlayerController>(OverlappingHead->DeadPlayerController);
     if (!DeadPC) return;
-    UE_LOG(LogTemp, Warning, TEXT("DeadPlayer Find it!"));
 
     // 죽은 플레이어가 아직 Pawn을 가지고 있다면 리스폰 비활성화 상태일 수 있음
     if (AWCharacter* DeadChar = Cast<AWCharacter>(DeadPC->GetPawn()))
     {
-        UE_LOG(LogTemp, Warning, TEXT("Character has a Pawn"));
         if (!DeadChar->IsPendingKillPending())
         {
             // 이미 존재하는 경우, 스폰 불필요
             return;
         }
-        if (DeadChar)
-        {
-            UE_LOG(LogTemp, Warning, TEXT("DeadChar is valid"));
-            UE_LOG(LogTemp, Warning, TEXT("IsPendingKillPending: %s"), DeadChar->IsPendingKillPending() ? TEXT("true") : TEXT("false"));
-            UE_LOG(LogTemp, Warning, TEXT("IsDying: %s"), DeadChar->IsDying ? TEXT("true") : TEXT("false"));
-            UE_LOG(LogTemp, Warning, TEXT("bIsDead: %s"), DeadChar->bIsDead ? TEXT("true") : TEXT("false"));
-        }
     }
-    UE_LOG(LogTemp, Warning, TEXT("Trying to Respawn Player"));
     // 리스폰 위치
     FVector RespawnLocation = GetActorLocation() + FVector(0, 0, 100);
 
@@ -85,7 +74,6 @@ void AWSpawnZone::OnZoneOverlap(UPrimitiveComponent* OverlappedComp, AActor* Oth
     UWorld* World = GetWorld();
     if (!World)
     {
-        UE_LOG(LogTemp, Error, TEXT("World is null!"));
         return;
     }
 
@@ -100,9 +88,17 @@ void AWSpawnZone::OnZoneOverlap(UPrimitiveComponent* OverlappedComp, AActor* Oth
         FRotator::ZeroRotator,
         SpawnParams
     );
-
     if (RespawnedChar)
     {
+        //RespawnedChar->bIsRespawned = true;
+        USkeletalMesh* MeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Engine/EngineMeshes/SkeletalCube.SkeletalCube"));
+        if (MeshAsset && RespawnedChar->GetMesh())
+        {
+            RespawnedChar->GetMesh()->SetSkeletalMesh(MeshAsset);
+        }
+
+        // 그리고 모든 클라이언트에게 메시 설정 요청
+        RespawnedChar->Multicast_ApplyRespawnMesh();
         DeadPC->Possess(RespawnedChar);
 
         // HP 1로 부활
@@ -119,12 +115,5 @@ void AWSpawnZone::OnZoneOverlap(UPrimitiveComponent* OverlappedComp, AActor* Oth
         // Head 제거
         OverlappingHead->Destroy();
     }
-    if (!RespawnedChar)
-    {
-        UE_LOG(LogTemp, Error, TEXT("Failed to spawn RespawnedChar!"));
-        return;
-    }
-
-    UE_LOG(LogTemp, Warning, TEXT("RespawnedChar spawned successfully!"));
 }
 
