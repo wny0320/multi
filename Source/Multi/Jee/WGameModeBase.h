@@ -24,4 +24,10 @@ public:
 
 	UFUNCTION()
 	void EndPhase();
+
+	UFUNCTION(BlueprintCallable)
+	void ExcuteCommand(FText const& ReceivedCommand);
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void ChangeMap(FName const& MapName);
 };

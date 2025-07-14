@@ -9,7 +9,7 @@
 #include "Kismet/GameplayStatics.h"
 //#include "DialogManagerGISubsystem.h"
 #include "Engine/Font.h"
-//#include "PlayerControllerBase.h"
+#include "../../Jee/WPlayerController.h"
 
 
 
@@ -46,6 +46,7 @@ void UChatWidgetBase::OnChangedEvent(const FText& Text)
 {
 	if (UserInputText)
 	{
+		PureUserInput = Text.ToString();
 		FString Combined = Prompt + Text.ToString();
 		UserInputText->SetText(FText::FromString(Combined));
 	}
@@ -57,14 +58,15 @@ void UChatWidgetBase::OnCommittedEvent(const FText& Text, ETextCommit::Type Comm
 	{
 		case ETextCommit::OnEnter:
 		{	
-			/*APlayerControllerBase* PC = Cast<APlayerControllerBase>(GetOwningPlayer());
+			AWPlayerController* PC = Cast<AWPlayerController>(GetOwningPlayer());
 			if (PC)
 			{
-				PC->C2S_Request(UserInputText->GetText());
-			}*/
+				PC->C2S_Request(FText::FromString(PureUserInput));
+			}
 			AddMessage(UserInputText->GetText());
 			UserInputText->SetText(FText::GetEmpty());
 			ChatInput->SetText(FText::GetEmpty());
+			PureUserInput = TEXT("");
 		}
 
 		case ETextCommit::OnCleared:

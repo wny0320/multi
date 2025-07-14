@@ -32,3 +32,24 @@ void AWGameModeBase::EndPhase()
 		GS->HandlePhaseEnd();
 	}
 }
+
+void AWGameModeBase::ExcuteCommand(FText const& ReceivedCommand)
+{
+
+	FString Trimmed = ReceivedCommand.ToString().RightChop(4).TrimStartAndEnd();
+	TArray<FString> Tokens;
+	Trimmed.ParseIntoArrayWS(Tokens);
+
+	if (Tokens.Num() == 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid command"));
+		return;
+	}
+
+	FString Command = Tokens[0].ToLower();
+	if (Command == "map" && Tokens.Num() >= 2)
+	{
+		FString MapArg = Tokens[1].ToLower();
+		ChangeMap(FName(*MapArg));
+	}
+}

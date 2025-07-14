@@ -84,6 +84,8 @@ private:
 
 	FString Prompt = "C:>";
 
+	FString PureUserInput = TEXT("");
+
 	UPROPERTY()
 	TArray<FTypingLine> TypingQueue;
 	FString FullTypingText;

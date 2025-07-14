@@ -9,6 +9,7 @@
 #include "EngineUtils.h"
 #include "WPushableComponent.h"
 #include "WGrabComponent.h"
+#include "../Kang/DialogManagerGISubsystem.h"
 
 
 void AWPlayerController::BeginPlay()
@@ -433,14 +434,15 @@ bool AWPlayerController::C2S_Request_Validate(FText const&)
 }
 
 void AWPlayerController::C2S_Request_Implementation(FText const& Message)
-{/*
+{
+	
 	int32 PlayerId = PlayerState->GetPlayerId();
 
 	UDialogManagerGISubsystem* DialogMgr = GetGameInstance()->GetSubsystem<UDialogManagerGISubsystem>();
 	if (DialogMgr)
 	{
-		DialogMgr->CallLLMAPI(Message.ToString(), PlayerId, this);
-	}*/
+		DialogMgr->RecvMessage(Message, PlayerId, this);
+	}
 }
 
 void AWPlayerController::S2C_Request_Implementation(FText const& Message)
