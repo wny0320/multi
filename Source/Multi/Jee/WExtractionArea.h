@@ -9,6 +9,7 @@
 #include "WItem.h"
 #include "WShopItemBase.h"
 #include "WCanBeSoldComponent.h"
+#include "WShopComponent.h"
 #include "WExtractionArea.generated.h"
 
 UCLASS()
@@ -36,7 +37,10 @@ public:
 	TArray<AWShopItemBase*> StoredShopItems;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Extraction")
-	float TotalStoredPrice = 0.0f;
+	float TotalStoredItemPrice = 0.0f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Extraction")
+	float TotalStoredShopItemPrice = 0.0f;
 
 protected:
 	// Called when the game starts or when spawned

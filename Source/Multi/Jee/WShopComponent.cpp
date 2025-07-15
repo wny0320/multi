@@ -35,46 +35,46 @@ void UWShopComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActor
 	// ...
 }
 
-void UWShopComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(UWShopComponent, ShopItems);
-}
-
-void UWShopComponent::Server_RequestPurchase_Implementation(APlayerController* Buyer, FName ItemID)
-{
-	const FShopItem* FoundItem = FindItem(ItemID);
-	if (FoundItem && Buyer)
-	{
-		ProcessPurchase(Buyer, *FoundItem);
-	}
-}
-
-bool UWShopComponent::Server_RequestPurchase_Validate(APlayerController* Buyer, FName ItemID)
-{
-	return true;
-}
-
-void UWShopComponent::ProcessPurchase(APlayerController* Buyer, const FShopItem& Item)
-{
-	UWGameInstance* GI = Cast<UWGameInstance>(GetWorld()->GetGameInstance());
-	if (GI && GI->GetMoney() >= Item.Cost)
-	{
-		GI->DecreaseMoney(Item.Cost);
-
-		Buyer->ClientMessage(FString::Printf(TEXT("구매 완료: %s"), *Item.Name));
-	}
-	else
-	{
-		Buyer->ClientMessage(TEXT("돈이 부족합니다."));
-	}
-}
-
-const FShopItem* UWShopComponent::FindItem(FName ItemID) const
-{
-	return ShopItems.FindByPredicate([&](const FShopItem& Item)
-		{
-			return Item.ID == ItemID;
-		});
-}
+//void UWShopComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+//{
+//	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+//	DOREPLIFETIME(UWShopComponent, ShopItems);
+//}
+//
+//void UWShopComponent::Server_RequestPurchase_Implementation(APlayerController* Buyer, FName ItemID)
+//{
+//	const FShopItem* FoundItem = FindItem(ItemID);
+//	if (FoundItem && Buyer)
+//	{
+//		ProcessPurchase(Buyer, *FoundItem);
+//	}
+//}
+//
+//bool UWShopComponent::Server_RequestPurchase_Validate(APlayerController* Buyer, FName ItemID)
+//{
+//	return true;
+//}
+//
+//void UWShopComponent::ProcessPurchase(APlayerController* Buyer, const FShopItem& Item)
+//{
+//	UWGameInstance* GI = Cast<UWGameInstance>(GetWorld()->GetGameInstance());
+//	if (GI && GI->GetMoney() >= Item.Cost)
+//	{
+//		GI->DecreaseMoney(Item.Cost);
+//
+//		Buyer->ClientMessage(FString::Printf(TEXT("구매 완료: %s"), *Item.Name));
+//	}
+//	else
+//	{
+//		Buyer->ClientMessage(TEXT("돈이 부족합니다."));
+//	}
+//}
+//
+//const FShopItem* UWShopComponent::FindItem(FName ItemID) const
+//{
+//	return ShopItems.FindByPredicate([&](const FShopItem& Item)
+//		{
+//			return Item.ID == ItemID;
+//		});
+//}
 

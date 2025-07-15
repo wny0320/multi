@@ -102,7 +102,11 @@ void UWMainWidget::NativeConstruct()
         {
             LevelMoneySlot->SetAnchors(FAnchors(1.f, 0.f, 1.f, 0.f)); 
             LevelMoneySlot->SetAlignment(FVector2D(0.5f, 0.5f));
-            LevelMoneySlot->SetPosition(FVector2D(-260.f, 20.f));
+            LevelMoneySlot->SetPosition(FVector2D(-190.f, 40.f));
+            LevelMoneySlot->SetAutoSize(true);
+            /*LevelMoneySlot->SetAnchors(FAnchors(1.f, 0.f, 1.f, 0.f));
+            LevelMoneySlot->SetAlignment(FVector2D(1.0f, 0.0f));      
+            LevelMoneySlot->SetPosition(FVector2D(-20.f, 20.f));*/
         }
     }
 

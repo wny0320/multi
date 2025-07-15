@@ -55,6 +55,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Stat", BlueprintReadWrite, Replicated)
 	UDataTable* DT_Item;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Extraction")
+	bool bAlreadyExtracted = false;
+
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void OnLeftMouseClick_Implementation(AActor* ClickedBy) override;

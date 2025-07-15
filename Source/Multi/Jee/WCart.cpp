@@ -89,3 +89,13 @@ void AWCart::OffLeftMouseClick_Implementation(AActor* ClickedBy)
 		}
 	}
 }
+
+bool AWCart::CanBeGrabbed_Implementation() const
+{
+	return true;
+}
+
+bool AWCart::CanBePushed_Implementation() const
+{
+	return false;
+}

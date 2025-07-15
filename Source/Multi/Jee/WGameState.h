@@ -18,10 +18,10 @@ public:
 	AWGameState();
 
 public:
-    UPROPERTY(EditAnywhere, Category = "MapMoney", BlueprintReadWrite, ReplicatedUsing = OnRep_Money)
+    UPROPERTY(EditAnywhere, Category = "MapMoney", BlueprintReadWrite, ReplicatedUsing = OnRep_CurMoney)
     float CurMoney;
 
-    UPROPERTY(EditAnywhere, Category = "MapMoney", BlueprintReadWrite, ReplicatedUsing = OnRep_CurMoney)
+    UPROPERTY(EditAnywhere, Category = "MapMoney", BlueprintReadWrite, ReplicatedUsing = OnRep_Money)
     float Money;
 
     UPROPERTY(EditAnywhere, Category = "GameCondition", BlueprintReadWrite)

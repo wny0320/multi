@@ -13,9 +13,13 @@ AWShopItemBase::AWShopItemBase()
 	
 	ShopItemMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShopItemMesh"));
 	RootComponent = ShopItemMesh;
+	ShopItemMesh->SetIsReplicated(true);
+	SetReplicates(true);
+	SetReplicateMovement(true);
 
 	UseComp = CreateDefaultSubobject<UWUseItemComponent>(TEXT("UseComp"));
 	GrabTargetComp = CreateDefaultSubobject<UWGrabTargetComponent>(TEXT("GrabTargetComp"));
+	ShopComp = CreateDefaultSubobject<UWShopComponent>(TEXT("ShopComp"));
 
 	ShopItemMesh->SetSimulatePhysics(true);
 	ShopItemMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -23,6 +27,8 @@ AWShopItemBase::AWShopItemBase()
 
 	ShopItemMesh->SetCollisionResponseToAllChannels(ECR_Ignore);
 	ShopItemMesh->SetGenerateOverlapEvents(true);
+
+	
 }
 
 // Called when the game starts or when spawned
@@ -74,4 +80,7 @@ bool AWShopItemBase::CanBeGrabbed_Implementation() const
 	return false;
 }
 
-
+bool AWShopItemBase::CanBePushed_Implementation() const
+{
+	return false;
+}

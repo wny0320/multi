@@ -15,8 +15,8 @@ class MULTI_API UWShopComponent : public UActorComponent
 	GENERATED_BODY()
 
 public: 
-	UPROPERTY(EditAnywhere, Category = "Shop", BlueprintReadWrite, Replicated)
-	TArray<FShopItem> ShopItems;
+	//UPROPERTY(EditAnywhere, Category = "Shop", BlueprintReadWrite, Replicated)
+	//TArray<FShopItem> ShopItems;
 
 public:	
 	// Sets default values for this component's properties
@@ -31,12 +31,16 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 public:
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-		
-	UFUNCTION(Server, Reliable, WithValidation)
-	void Server_RequestPurchase(APlayerController* Buyer, FName ItemID);
+	//virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	//	
+	//UFUNCTION(Server, Reliable, WithValidation)
+	//void Server_RequestPurchase(APlayerController* Buyer, FName ItemID);
 
-	void ProcessPurchase(APlayerController* Buyer, const FShopItem& Item);
+	//void ProcessPurchase(APlayerController* Buyer, const FShopItem& Item);
 
-	const FShopItem* FindItem(FName ItemID) const;
+	//const FShopItem* FindItem(FName ItemID) const;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Buy")
+	bool bCanBeBuy = true;
 };

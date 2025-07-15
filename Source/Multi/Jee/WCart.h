@@ -54,4 +54,7 @@ public:
 	virtual void OnLeftMouseClick_Implementation(AActor* ClickedBy) override;
 
 	virtual void OffLeftMouseClick_Implementation(AActor* ClickedBy) override;
+
+	virtual bool CanBeGrabbed_Implementation() const override;
+	virtual bool CanBePushed_Implementation() const override;
 };

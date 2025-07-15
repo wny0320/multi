@@ -185,4 +185,7 @@ public:
 	void SetupMainWidgetToPlayerState();
 
 	void UpdateLevelMoneyUI();
+
+	UFUNCTION(Client, Reliable)
+	void Client_UpdateLevelMoneyUI();
 };

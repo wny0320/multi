@@ -44,6 +44,7 @@ void AWGameState::OnRep_CurMoney()
                 {
                     MW->LevelMoneyWidgetInstance->SetCurLevelMoney(CurMoney);
                 }
+
             }
         }
     }
@@ -73,9 +74,23 @@ void AWGameState::AddExtractedMoney(int32 ItemPrice)
     CurMoney += ItemPrice;
     UE_LOG(LogTemp, Log, TEXT("아이템 추출됨: +%d, 현재 총액: %f / %f"), ItemPrice, CurMoney, Money);
 
-    CheckGameEnd();
     UE_LOG(LogTemp, Warning, TEXT("[AWGameState] AddExtractedMoney: +%d"), ItemPrice);
     UE_LOG(LogTemp, Warning, TEXT("[AWGameState] Current CurMoney: %.0f / MaxMoney: %.0f"), CurMoney, Money);
+ 
+    for (APlayerState* PS : PlayerArray)
+    {
+        if (AWPlayerState* WPS = Cast<AWPlayerState>(PS))
+        {
+            if (AWPlayerController* PC = Cast<AWPlayerController>(WPS->GetOwner()))
+            {
+
+                PC->UpdateLevelMoneyUI();
+
+            }
+        }
+    }
+
+    CheckGameEnd();
 }
 
 void AWGameState::HandlePhaseEnd()

@@ -428,6 +428,18 @@ void AWPlayerController::UpdateLevelMoneyUI()
 	}
 }
 
+void AWPlayerController::Client_UpdateLevelMoneyUI_Implementation()
+{
+	if (!WidgetInstance)
+	{
+		// 아직 위젯이 없으면 다음 Tick에 다시 시도
+		GetWorld()->GetTimerManager().SetTimerForNextTick(this, &AWPlayerController::Client_UpdateLevelMoneyUI);
+		return;
+	}
+
+	UpdateLevelMoneyUI();
+}
+
 bool AWPlayerController::C2S_Request_Validate(FText const&)
 {
 	return true;

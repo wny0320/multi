@@ -58,24 +58,28 @@ void AWExtractionArea::OnOverlapBegin(
 	const FHitResult& SweepResult
 )
 {
-	UE_LOG(LogTemp, Error, TEXT("Overlap On!"));
 	if (!HasAuthority()) return;
 
 	if (AWItem* Item = Cast<AWItem>(OtherActor))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Item Cast Completed!"));
 		if (UWCanBeSoldComponent* SellComp = Item->FindComponentByClass<UWCanBeSoldComponent>())
 		{
-			UE_LOG(LogTemp, Warning, TEXT("CanBeSoldComponent Find Completed!"));
 			if (SellComp->bCanBeSold && !StoredItems.Contains(Item))
 			{
 				StoredItems.Add(Item);
-				UE_LOG(LogTemp, Warning, TEXT("StoredItems Save Completed!"));
-				TotalStoredPrice += Item->CurStat.CurPrice;
-				UE_LOG(LogTemp, Warning, TEXT("TotalStoredPrice in Completed!"));
+				TotalStoredItemPrice += Item->CurStat.CurPrice;
+			}
+		}
+	}
 
-				UE_LOG(LogTemp, Warning, TEXT("ItemName %s / CurPrice : %.0f / TotalStoredPrice : %.0f"),
-						*Item->ItemName.ToString(), Item->CurStat.CurPrice, TotalStoredPrice);
+	if (AWShopItemBase* ShopItem = Cast<AWShopItemBase>(OtherActor))
+	{
+		if (UWShopComponent* ShopComp = ShopItem->FindComponentByClass<UWShopComponent>())
+		{
+			if (ShopComp->bCanBeBuy && !StoredShopItems.Contains(ShopItem))
+			{
+				StoredShopItems.Add(ShopItem);
+				TotalStoredShopItemPrice += ShopItem->ShopItemPrice;
 			}
 		}
 	}
@@ -85,34 +89,52 @@ void AWExtractionArea::ExecuteExtraction()
 {
 	if (!HasAuthority()) return;
 
+
+
 	if (AWGameState* GS = GetWorld()->GetGameState<AWGameState>())
 	{
 		for (AWItem* Item : StoredItems)
 		{
 			if (!Item) continue;
 
+			if (Item->bAlreadyExtracted)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Already Extract Item: %s"), *Item->GetName());
+				continue;
+			}
+
+			// 추출 처리
+			Item->bAlreadyExtracted = true;
+
 			GS->AddExtractedMoney(Item->CurStat.CurPrice);
 			Item->Destroy();
+			
 		}
+		StoredShopItems.Empty();
+		TotalStoredItemPrice = 0.0f;
 	}
 
-	StoredItems.Empty();
-	TotalStoredPrice = 0.0f;
+	
 }
 
 void AWExtractionArea::ExecuteShopping()
 {
-	if (!HasAuthority()) return;
+	if (!HasAuthority()) 
+	{
+		UE_LOG(LogTemp, Error, TEXT("[Shop] ExecuteShopping called on non-authority (client?)"));
+		return;
+	}
 
 	if (UWGameInstance* GI = GetWorld()->GetGameInstance<UWGameInstance>())
 	{
 		float TotalCost = 0.0f;
 
-		for (AWItem* Item : StoredItems)
+		for (AWShopItemBase* ShopItem : StoredShopItems)
 		{
-			if (!Item) continue;
+			if (!ShopItem) continue;
 
-			TotalCost += Item->CurStat.CurPrice;
+			UE_LOG(LogTemp, Warning, TEXT("Total Cost Increase"));
+			TotalCost += ShopItem->ShopItemPrice;
 		}
 
 		// 돈이 충분한지 확인
@@ -136,8 +158,8 @@ void AWExtractionArea::ExecuteShopping()
 		}
 	}
 
-	StoredItems.Empty();
-	TotalStoredPrice = 0.0f;
+	StoredShopItems.Empty();
+	TotalStoredShopItemPrice = 0.0f;
 
 }
 
