@@ -9,6 +9,7 @@
 #include "InputActionValue.h"
 #include "WCharacter.h"
 #include "WMainWidget.h"
+#include "WGameInstance.h"
 #include "../Kang/Widgets/ChatWidgetBase.h"
 #include "WInterface.h"
 
@@ -185,6 +186,8 @@ public:
 	void SetupMainWidgetToPlayerState();
 
 	void UpdateLevelMoneyUI();
+
+	void UpdatePlayerMoneyUI();
 
 	UFUNCTION(Client, Reliable)
 	void Client_UpdateLevelMoneyUI();

@@ -6,6 +6,7 @@
 #include "WShopItemBase.h"
 #include "WGameState.h"
 #include "WGameInstance.h"
+#include "WPlayerController.h"
 #include "WExtractComponent.h"
 
 // Sets default values
@@ -147,6 +148,17 @@ void AWExtractionArea::ExecuteShopping()
 		// 돈 차감
 		GI->DecreaseMoney(TotalCost);
 		UE_LOG(LogTemp, Log, TEXT("[Shop] Purchased items for %.0f. Remaining: %.0f"), TotalCost, GI->GetMoney());
+
+		UWorld* World = GetWorld();
+		if (!World) return;
+
+		for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+		{
+			if (AWPlayerController* PC = Cast<AWPlayerController>(It->Get()))
+			{
+				PC->UpdatePlayerMoneyUI();  //  UI 갱신
+			}
+		}
 
 		// 아이템 사용 가능 처리
 		for (AWShopItemBase* ShopItem : StoredShopItems)

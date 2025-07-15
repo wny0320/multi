@@ -2,6 +2,8 @@
 
 
 #include "WGameInstance.h"
+#include "WPlayerState.h"
+#include "WPlayerController.h"
 
 UWGameInstance::UWGameInstance()
 {

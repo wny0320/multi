@@ -428,6 +428,21 @@ void AWPlayerController::UpdateLevelMoneyUI()
 	}
 }
 
+void AWPlayerController::UpdatePlayerMoneyUI()
+{
+	if (!IsLocalController() || !WidgetInstance) return;
+	if (UWMainWidget* MainWidget = Cast<UWMainWidget>(WidgetInstance))
+	{
+		if (UWGameInstance* GI = GetWorld()->GetGameInstance<UWGameInstance>())
+		{
+			if (MainWidget->LevelMoneyWidgetInstance)
+			{
+				MainWidget->PlayerMoneyWidgetInstance->SetPlayerMoney(GI->PlayerMoney);
+			}
+		}
+	}
+}
+
 void AWPlayerController::Client_UpdateLevelMoneyUI_Implementation()
 {
 	if (!WidgetInstance)
