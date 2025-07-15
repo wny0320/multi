@@ -9,17 +9,6 @@
 #include "LobbyPlayerState.h"
 #include "../MyGameInstance.h"
 
-void ALobbyGameMode::StartPlay()
-{
-	Super::StartPlay();
-	if (DataReceiverClass)
-	{
-		FActorSpawnParameters Params;
-		Params.Instigator = GetInstigator();
-		DataReceiverInstance = GetWorld()->SpawnActor<ADataReceiverActor>(DataReceiverClass,FVector(), FRotator(), Params);
-	}
-}
-
 void ALobbyGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
 {
 	Super::PreLogin(Options, Address, UniqueId, ErrorMessage);

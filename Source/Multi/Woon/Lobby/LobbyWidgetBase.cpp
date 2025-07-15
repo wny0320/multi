@@ -20,11 +20,19 @@ void ULobbyWidgetBase::NativeConstruct()
 	}
 	if (SettingsButton)
 	{
-		LeaveButton->OnClicked.AddDynamic(this, &ULobbyWidgetBase::LeaveGame);
+		SettingsButton->OnClicked.AddDynamic(this, &ULobbyWidgetBase::SettingGame);
 	}
 	if (StartGameButton)
 	{
-		LeaveButton->OnClicked.AddDynamic(this, &ULobbyWidgetBase::LeaveGame);
+		if (GetOwningPlayer()->HasAuthority())
+		{
+			StartGameButton->SetVisibility(ESlateVisibility::Visible);
+			StartGameButton->OnClicked.AddDynamic(this, &ULobbyWidgetBase::StartGame);
+		}
+		else
+		{
+			StartGameButton->SetVisibility(ESlateVisibility::Collapsed);
+		}
 	}
 	ALobbyGameState* LGS = GetWorld()->GetGameState<ALobbyGameState>();
 	if (LGS)
@@ -48,6 +56,7 @@ void ULobbyWidgetBase::SettingGame()
 
 void ULobbyWidgetBase::StartGame()
 {
+	GetWorld()->ServerTravel(TEXT("/Game/Maps/StartRoomMap"));
 }
 
 void ULobbyWidgetBase::AddPlayerList(FString InNickname)

@@ -4,12 +4,12 @@
 #include "Interfaces/IPv4/IPv4Address.h"
 #include "Common/UdpSocketBuilder.h"
 
-FNetworkWorker::FNetworkWorker(FString InIp, int32 InPort, TQueue<FString, EQueueMode::Spsc>* InReceivedMessages)
+FNetworkWorker::FNetworkWorker(FString InIp, int32 InPort, TQueue<TArray<uint8>, EQueueMode::Spsc>* InReceivedPacketsQueue)
     : bStopThread(false)
     , ServerIP(InIp)
     , ServerPort(InPort)
     , Socket(nullptr)
-    , ReceivedMessages(InReceivedMessages)
+    , ReceivedPacketsQueue(InReceivedPacketsQueue) // 멤버 변수 이름 통일
 {
 }
 
@@ -63,13 +63,14 @@ uint32 FNetworkWorker::Run()
 
             if (Socket->Recv(ReceivedData.GetData(), ReceivedData.Num(), BytesRead))
             {
-                // 수신된 데이터를 FString으로 변환 (실제로는 패킷 파싱 필요)
-                FString Message = FString(BytesRead, (char*)ReceivedData.GetData());
+                // FString으로 변환하는 대신, 원시 데이터를 그대로 큐에 넣습니다.
+                // ReceivedData의 크기는 BytesRead와 다를 수 있으므로 실제 읽은 만큼만 복사합니다.
+                TArray<uint8> FinalPacketData;
+                FinalPacketData.Append(ReceivedData.GetData(), BytesRead);
 
-                // 스레드 안전 큐에 메시지를 넣습니다. 게임 스레드가 여기서 데이터를 꺼내갑니다.
-                if (ReceivedMessages)
+                if (ReceivedPacketsQueue)
                 {
-                    ReceivedMessages->Enqueue(Message);
+                    ReceivedPacketsQueue->Enqueue(FinalPacketData);
                 }
             }
         }
