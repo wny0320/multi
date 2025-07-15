@@ -156,4 +156,21 @@ void AWPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 
     DOREPLIFETIME(AWPlayerState, Stat);
     DOREPLIFETIME(AWPlayerState, CurStat);
+    DOREPLIFETIME(AWPlayerState, PlayerMoney);
+}
+
+
+void AWPlayerState::Server_DecreaseMoney_Implementation(float Amount)
+{
+    PlayerMoney -= Amount;
+    OnRep_PlayerMoney();
+}
+
+
+void AWPlayerState::OnRep_PlayerMoney()
+{
+    if (MainWidgetRef)
+    {
+        MainWidgetRef->PlayerMoneyWidgetInstance->SetPlayerMoney(PlayerMoney);
+    }
 }

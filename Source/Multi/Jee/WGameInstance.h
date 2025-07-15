@@ -24,9 +24,11 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void AddMoney(float Amount);
 	
-	UFUNCTION(BlueprintCallable)
-	float GetMoney() const { return PlayerMoney; }
+	//UFUNCTION(BlueprintCallable)
+	//float GetMoney() const { return PlayerMoney; }
 
-	UFUNCTION(BlueprintCallable)
-	void DecreaseMoney(float Amount) { PlayerMoney -= Amount; }
+	//UFUNCTION(BlueprintCallable)
+	//void DecreaseMoney(float Amount) { PlayerMoney -= Amount; }
+
+
 };

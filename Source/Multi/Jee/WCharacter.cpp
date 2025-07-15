@@ -22,9 +22,15 @@ AWCharacter::AWCharacter()
 	Spring->TargetArmLength = 0.0f;
 	Spring->SetupAttachment(GetMesh());
 	Spring->bUsePawnControlRotation = true;
+	Spring->bInheritPitch = true;
+	Spring->bInheritYaw = true;
+	Spring->bInheritRoll = true;
 	
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Spring);
+
+	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -90.0f));
+	GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
 
 	/*DeathSpring = CreateDefaultSubobject<USpringArmComponent>(TEXT("DeathSpring"));
 	DeathSpring->TargetArmLength = 1000.0f;
@@ -317,14 +323,16 @@ void AWCharacter::OnRep_IsHiding()
 		GetCapsuleComponent()->SetCapsuleHalfHeight(20.0f);
 		GetCharacterMovement()->MaxWalkSpeed = 10.0f;
 		GetCharacterMovement()->JumpZVelocity = 200.0f;
-		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -35.f));
+		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -100.f));
 	}
 	else
 	{
 		GetCapsuleComponent()->SetCapsuleHalfHeight(88.0f);
 		GetCharacterMovement()->MaxWalkSpeed = 300.0f;
 		GetCharacterMovement()->JumpZVelocity = 420.0f;
-		GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, 0.0f));
+		GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -88.0f));
+
+		//Spring->SetRelativeLocation(FVector(0.0f, 0.0f, 88.0f));
 	}
 }
 
@@ -344,7 +352,7 @@ void AWCharacter::OnRep_IsCrouching()
 		GetCapsuleComponent()->SetCapsuleHalfHeight(45.0f);
 		GetCharacterMovement()->MaxWalkSpeed = 100.0f;
 		GetCharacterMovement()->JumpZVelocity = 310.0f;
-		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -20.f));
+		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -80.f));
 		//Crouch();
 	}
 	else
@@ -352,7 +360,7 @@ void AWCharacter::OnRep_IsCrouching()
 		GetCapsuleComponent()->SetCapsuleHalfHeight(88.0f);
 		GetCharacterMovement()->MaxWalkSpeed = 300.0f;
 		GetCharacterMovement()->JumpZVelocity = 420.0f;
-		GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, 0.0f));
+		GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -88.0f));
 		//UnCrouch();
 	}
 }

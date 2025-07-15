@@ -442,11 +442,11 @@ void AWPlayerController::UpdatePlayerMoneyUI()
 	if (!IsLocalController() || !WidgetInstance) return;
 	if (UWMainWidget* MainWidget = Cast<UWMainWidget>(WidgetInstance))
 	{
-		if (UWGameInstance* GI = GetWorld()->GetGameInstance<UWGameInstance>())
+		if (AWPlayerState* PS = GetPlayerState<AWPlayerState>())
 		{
 			if (MainWidget->LevelMoneyWidgetInstance)
 			{
-				MainWidget->PlayerMoneyWidgetInstance->SetPlayerMoney(GI->PlayerMoney);
+				MainWidget->PlayerMoneyWidgetInstance->SetPlayerMoney(PS->GetPlayerMoney());
 			}
 		}
 	}

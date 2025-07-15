@@ -59,4 +59,18 @@ public:
     void OnRep_Stat();
 
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+
+    UPROPERTY(ReplicatedUsing = OnRep_PlayerMoney, BlueprintReadOnly, Category = "Money")
+    float PlayerMoney = 10000.0f;
+
+    UFUNCTION(Server, Reliable, BlueprintCallable)
+    void Server_DecreaseMoney(float Amount);
+
+    UFUNCTION()
+    void OnRep_PlayerMoney();
+
+    // Getter
+    UFUNCTION(BlueprintCallable)
+    float GetPlayerMoney() const { return PlayerMoney; }
 };

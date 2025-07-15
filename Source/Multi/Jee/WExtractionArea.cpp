@@ -138,16 +138,29 @@ void AWExtractionArea::ExecuteShopping()
 			TotalCost += ShopItem->ShopItemPrice;
 		}
 
-		// 돈이 충분한지 확인
-		if (GI->GetMoney() < TotalCost)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("[Shop] Not enough money! Needed: %.0f / Current: %.0f"), TotalCost, GI->GetMoney());
-			return;
-		}
+	
 
 		// 돈 차감
-		GI->DecreaseMoney(TotalCost);
-		UE_LOG(LogTemp, Log, TEXT("[Shop] Purchased items for %.0f. Remaining: %.0f"), TotalCost, GI->GetMoney());
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		{
+			if (AWPlayerController* PC = Cast<AWPlayerController>(It->Get()))
+			{
+				if (AWPlayerState* PS = PC->GetPlayerState<AWPlayerState>())
+				{
+					if (PS->PlayerMoney >= TotalCost)
+					{
+						PS->Server_DecreaseMoney(TotalCost);
+						PC->UpdatePlayerMoneyUI();
+						// 아이템 사용 처리도 이때
+					}
+					else
+					{
+						UE_LOG(LogTemp, Warning, TEXT("Player %s has insufficient funds."), *PC->GetName());
+					}
+				}
+			}
+		}
+		//UE_LOG(LogTemp, Log, TEXT("[Shop] Purchased items for %.0f. Remaining: %.0f"), TotalCost, PS->PlayerMoney);
 
 		UWorld* World = GetWorld();
 		if (!World) return;
