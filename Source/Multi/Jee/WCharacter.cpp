@@ -26,13 +26,13 @@ AWCharacter::AWCharacter()
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Spring);
 
-	DeathSpring = CreateDefaultSubobject<USpringArmComponent>(TEXT("DeathSpring"));
+	/*DeathSpring = CreateDefaultSubobject<USpringArmComponent>(TEXT("DeathSpring"));
 	DeathSpring->TargetArmLength = 1000.0f;
 	DeathSpring->SetupAttachment(GetMesh());
 	DeathSpring->bUsePawnControlRotation = true;
 
 	DeathCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("DeathCamera"));
-	DeathCamera->SetupAttachment(DeathSpring);
+	DeathCamera->SetupAttachment(DeathSpring);*/
 
 	GrabComponent = CreateDefaultSubobject<UWGrabComponent>(TEXT("GrabComponent"));
 	AddOwnedComponent(GrabComponent);
@@ -392,11 +392,11 @@ void AWCharacter::HandleDeath_Internal()
 		MyPC->bShowMouseCursor = true;
 	}
 
-	if (Camera && DeathCamera)
-	{
-		Camera->Deactivate();
-		DeathCamera->Activate();
-	}
+	//if (Camera && DeathCamera)
+	//{
+	//	Camera->Deactivate();
+	//	DeathCamera->Activate();
+	//}
 
 	// 서버 전용 로직
 	if (HasAuthority())
@@ -439,10 +439,13 @@ void AWCharacter::Multicast_ApplyRespawnMesh_Implementation()
 {
 	if (USkeletalMeshComponent* MeshComp = GetMesh())
 	{
-		USkeletalMesh* MeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Engine/EngineMeshes/SkeletalCube.SkeletalCube"));
+		USkeletalMesh* MeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Woong/Character/SKM_Characterbase.SKM_Characterbase"));
 		if (MeshAsset)
 		{
 			MeshComp->SetSkeletalMesh(MeshAsset);
+
+			MeshComp->SetRelativeLocation(FVector(0.f, 0.f, -90.f));
+			MeshComp->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 		}
 
 	}

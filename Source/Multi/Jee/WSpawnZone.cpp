@@ -91,7 +91,7 @@ void AWSpawnZone::OnZoneOverlap(UPrimitiveComponent* OverlappedComp, AActor* Oth
     if (RespawnedChar)
     {
         //RespawnedChar->bIsRespawned = true;
-        USkeletalMesh* MeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Engine/EngineMeshes/SkeletalCube.SkeletalCube"));
+        USkeletalMesh* MeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Woong/Character/SKM_Characterbase.SKM_Characterbase"));
         if (MeshAsset && RespawnedChar->GetMesh())
         {
             RespawnedChar->GetMesh()->SetSkeletalMesh(MeshAsset);

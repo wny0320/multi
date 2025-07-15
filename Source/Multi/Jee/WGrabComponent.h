@@ -52,7 +52,8 @@ public:
     UFUNCTION()
     void OnRep_DrawDebugLine();
 
- 
+    UFUNCTION(BlueprintCallable, Category = "Grab")
+    bool IsGrabbing() const;
 
 private:
     void TraceforGrabTarget();

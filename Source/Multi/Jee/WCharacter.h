@@ -127,11 +127,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Camera", BlueprintReadWrite)
 	UCameraComponent* Camera;
 
-	UPROPERTY(EditAnywhere, Category = "DeathSpring", BlueprintReadWrite)
+	/*UPROPERTY(EditAnywhere, Category = "DeathSpring", BlueprintReadWrite)
 	USpringArmComponent* DeathSpring;
 
 	UPROPERTY(EditAnywhere, Category = "DeathCamera", BlueprintReadWrite)
-	UCameraComponent* DeathCamera;
+	UCameraComponent* DeathCamera;*/
 
 	UPROPERTY(EditAnywhere, Category = "Grab", BlueprintReadWrite)
 	class UWGrabComponent* GrabComponent;

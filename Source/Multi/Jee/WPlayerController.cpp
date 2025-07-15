@@ -197,6 +197,15 @@ void AWPlayerController::OffGrab(const FInputActionValue& Value)
 	ACharacter* Char = GetCharacter();
 	if (!Char) return;
 
+	if (UWGrabComponent* GrabComp = Char->FindComponentByClass<UWGrabComponent>())
+	{
+		if (GrabComp->IsGrabbing())  // bIsGrabbing 확인용 함수 따로 만들면 좋음
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[Controller] 직접 GrabComponent 해제 시도"));
+			GrabComp->PutGrab();
+		}
+	}
+
 	UCameraComponent* Camera = Char->FindComponentByClass<UCameraComponent>();
 	if (!Camera) return;
 

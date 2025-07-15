@@ -73,6 +73,11 @@ void UWGrabComponent::TryGrab()
 
 void UWGrabComponent::PutGrab()
 {
+    if (!bIsGrabbing || !GrabbedActor || !GrabbedComponent)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("PutGrab 실패: 조건 불충분"));
+        return;
+    }
     if (GetOwner()->HasAuthority())
     {
         UE_LOG(LogTemp, Warning, TEXT("PutGrab"));
@@ -160,12 +165,24 @@ void UWGrabComponent::TraceforGrabTarget()
 }
 void UWGrabComponent::ReleaseGrab()
 {
+    if (!PhysicsHandle)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("[ReleaseGrab] PhysicsHandle is null"));
+        return;
+    }
+
     if (PhysicsHandle && PhysicsHandle->GrabbedComponent)
     {
+        UE_LOG(LogTemp, Warning, TEXT("[ReleaseGrab] Releasing: %s"), *PhysicsHandle->GrabbedComponent->GetName());
+
         PhysicsHandle->GrabbedComponent->SetSimulatePhysics(true);
         PhysicsHandle->ReleaseComponent();
         GrabbedComponent = nullptr;
         bIsGrabbing = false;
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("[ReleaseGrab] No component grabbed."));
     }
 }
 
@@ -218,5 +235,10 @@ void UWGrabComponent::OnRep_DrawDebugLine()
 #if !(UE_BUILD_SHIPPING)
     DrawDebugLine(GetWorld(), DebugLineStart, DebugLineEnd, FColor::Green, false, 1.5f, 0, 2.0f);
 #endif
+}
+
+bool UWGrabComponent::IsGrabbing() const
+{
+    return bIsGrabbing && GrabbedActor && GrabbedComponent && PhysicsHandle && PhysicsHandle->GrabbedComponent;
 }
 
