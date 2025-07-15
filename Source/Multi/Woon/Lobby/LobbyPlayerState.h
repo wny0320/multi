@@ -15,7 +15,7 @@ class MULTI_API ALobbyPlayerState : public APlayerState
 	GENERATED_BODY()
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Data", Replicated)
-	FString UserNickname;
+	FString UserNickname = TEXT("NULL");
 
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
 };

@@ -5,6 +5,7 @@
 #include "LobbyPlayerState.h"
 #include "../MyGameInstance.h"
 #include "GameFramework/PlayerController.h"
+#include "LobbyWidgetBase.h"
 
 void ALobbyPlayerController::BeginPlay()
 {
@@ -12,6 +13,11 @@ void ALobbyPlayerController::BeginPlay()
 
 	if (IsLocalController())
 	{
+		if (LobbyWidgetClass)
+		{
+			LobbyWidgetInstance = CreateWidget(this, LobbyWidgetClass);
+			LobbyWidgetInstance->AddToViewport();
+		}
 		UMyGameInstance* GI = GetGameInstance<UMyGameInstance>();
 		if (GI)
 		{
@@ -31,4 +37,8 @@ void ALobbyPlayerController::C2S_SetUserNickname_Implementation(const FString& N
 		UE_LOG(LogTemp, Warning, TEXT("%s"), *Nickname);
 		PS->UserNickname = Nickname;
 	}
+}
+
+void ALobbyPlayerController::C2S_GetIp_Implementation()
+{
 }
