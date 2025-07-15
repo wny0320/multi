@@ -2,6 +2,8 @@
 #define Grabbable ECC_GameTraceChannel1
 
 #include "WShopItemBase.h"
+#include "WGrabComponent.h"
+#include "WInterface.h"
 
 // Sets default values
 AWShopItemBase::AWShopItemBase()
@@ -44,6 +46,32 @@ void AWShopItemBase::ApplyEffect(AWCharacter* TargetCharacter)
 		UE_LOG(LogTemp, Warning, TEXT("Item %s cannot be used yet."), *GetName());
 		return;
 	}
+}
+
+void AWShopItemBase::OnLeftMouseClick_Implementation(AActor* ClickedBy)
+{
+	if (!ClickedBy) return;
+
+	APawn* ClickedPawn = Cast<APawn>(ClickedBy);
+
+	UWGrabComponent* GrabComp = ClickedPawn->FindComponentByClass<UWGrabComponent>();
+	if (GrabComp)
+	{
+		GrabComp->TryGrab();
+	}
+}
+
+void AWShopItemBase::OffLeftMouseClick_Implementation(AActor* ClickedBy)
+{
+	if (UWGrabComponent* GrabComp = ClickedBy->FindComponentByClass<UWGrabComponent>())
+	{
+		GrabComp->PutGrab(); // ¶Ç´Â ReleaseGrab()
+	}
+}
+
+bool AWShopItemBase::CanBeGrabbed_Implementation() const
+{
+	return false;
 }
 
 

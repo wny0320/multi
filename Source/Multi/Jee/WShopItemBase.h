@@ -9,10 +9,11 @@
 #include "WPlayerState.h"
 #include "WUseItemComponent.h"
 #include "WGrabTargetComponent.h"
+#include "WInterface.h"
 #include "WShopItemBase.generated.h"
 
 UCLASS()
-class MULTI_API AWShopItemBase : public AActor
+class MULTI_API AWShopItemBase : public AActor, public IWInterface
 {
 	GENERATED_BODY()
 	
@@ -48,4 +49,8 @@ public:
 	UWGrabTargetComponent* GrabTargetComp;
 
 	virtual void ApplyEffect(AWCharacter* TargetCharacter);
+
+	virtual void OnLeftMouseClick_Implementation(AActor* ClickedBy) override;
+	virtual void OffLeftMouseClick_Implementation(AActor* ClickedBy) override;
+	virtual bool CanBeGrabbed_Implementation() const override;
 };
