@@ -47,11 +47,18 @@ void AWGameModeBase::ExcuteCommand(FText const& ReceivedCommand)
 	}
 
 	FString Command = Tokens[0].ToLower();
-	if (Command == "map" && Tokens.Num() >= 2)
+	if (Command == "map" && Tokens.Num() == 1)
+	{
+		SendText();
+	}
+	else if (Command == "map" && Tokens.Num() >= 2)
 	{
 		FString MapArg = Tokens[1].ToLower();
 		ChangeMap(FName(*MapArg));
 	}
-
+	else if (Command == "alarm")
+	{
+		SpaceShipAlarm();
+	}
 
 }

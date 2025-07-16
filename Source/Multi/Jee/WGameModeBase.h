@@ -30,4 +30,10 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent)
 	void ChangeMap(FName const& MapName);
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void SpaceShipAlarm();
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void SendText();
 };
