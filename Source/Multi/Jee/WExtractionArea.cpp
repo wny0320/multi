@@ -40,7 +40,7 @@ void AWExtractionArea::BeginPlay()
 	{
 		BoxCollision->OnComponentBeginOverlap.AddDynamic(this, &AWExtractionArea::OnOverlapBegin);
 	}
-	DrawDebugBox(GetWorld(), GetActorLocation(), BoxCollision->GetScaledBoxExtent(), FColor::Red, true, 10.0f);
+	//DrawDebugBox(GetWorld(), GetActorLocation(), BoxCollision->GetScaledBoxExtent(), FColor::Red, true, 10.0f);
 }
 
 // Called every frame
