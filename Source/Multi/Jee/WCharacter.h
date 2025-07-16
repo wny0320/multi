@@ -114,7 +114,7 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const;
 
-	UFUNCTION()
+	UFUNCTION(BlueprintCallable)
 	void OnHitByMonster(float Damage);
 	UFUNCTION()
 	void OnHitByFall(float Damage);
