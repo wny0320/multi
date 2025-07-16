@@ -114,6 +114,7 @@ void AWGameState::CheckGameEnd()
     if (CurMoney >= Money)
     {
         IsWin = true;
+        EventGameClear();
         for (APlayerState* PS : PlayerArray)
         {
             if (APlayerController* PC = Cast<APlayerController>(PS->GetOwner()))

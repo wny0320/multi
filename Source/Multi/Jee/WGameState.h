@@ -42,6 +42,9 @@ public:
     UFUNCTION(BlueprintCallable)
     void HandlePhaseEnd();
 
+    UFUNCTION(BlueprintImplementableEvent)
+    void EventGameClear();
+
     UFUNCTION(BlueprintCallable)
     void CheckGameEnd();
 
