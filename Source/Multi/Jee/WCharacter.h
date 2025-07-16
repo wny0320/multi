@@ -53,7 +53,7 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "State")
 	bool IsDying;
 
-	UPROPERTY(ReplicatedUsing = OnRep_IsDead)
+	UPROPERTY(ReplicatedUsing = OnRep_IsDead, BlueprintReadOnly, Category = "Health")
 	bool bIsDead = false;
 
 	//UPROPERTY(ReplicatedUsing = OnRep_IsRespawned)
