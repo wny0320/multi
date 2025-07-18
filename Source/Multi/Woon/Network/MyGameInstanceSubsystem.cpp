@@ -99,7 +99,7 @@ void UMyGameInstanceSubsystem::SendPacket(const TArray<uint8>& PacketData)
 {
     if (NetworkWorker)
     {
-        // 워커에 있는 함수를 호출하여 데이터를 전송 큐에 넣습니다 (FNetworkWorker 수정 필요).
-        // NetworkWorker->EnqueueToSend(PacketData);
+        // [수정] 워커의 EnqueueToSend 함수를 호출하여 송신 큐에 패킷을 넣습니다.
+        NetworkWorker->EnqueueToSend(PacketData);
     }
 }

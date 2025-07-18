@@ -83,5 +83,8 @@ public:
 	void NicknameCancel();
 
 	UFUNCTION()
-	void FetchExternalIP();
+	void OnCreateSessionSuccess();
+
+	UFUNCTION()
+	void OnCreateSessionFailure(const FString& ErrorMessage);
 };

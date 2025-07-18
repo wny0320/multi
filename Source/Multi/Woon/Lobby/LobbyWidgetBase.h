@@ -57,5 +57,5 @@ public:
 	void ClearPlayerList();
 
 	UFUNCTION()
-	void RefreshPlayerList(const TArray<FString>& InArray);
+	void OnSessionUpdated(const TArray<FString>& PlayerNicknames, const FString& HostIP);
 };

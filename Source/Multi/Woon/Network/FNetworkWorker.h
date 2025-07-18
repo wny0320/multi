@@ -20,6 +20,8 @@ public:
     virtual void Stop() override;
     virtual void Exit() override;
 
+    void EnqueueToSend(const TArray<uint8>& PacketData);
+
 private:
     // 스레드를 제어하기 위한 플래그
     FThreadSafeBool bStopThread;
@@ -35,4 +37,5 @@ private:
     // Spsc: Single-Producer, Single-Consumer (한 스레드는 넣기만, 다른 스레드는 빼기만 함)
     TQueue<FString, EQueueMode::Spsc>* ReceivedMessages;
     TQueue<TArray<uint8>, EQueueMode::Spsc>* ReceivedPacketsQueue;
+    TQueue<TArray<uint8>, EQueueMode::Spsc> SendQueue;
 };

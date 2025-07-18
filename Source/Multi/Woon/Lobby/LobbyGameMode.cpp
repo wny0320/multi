@@ -12,27 +12,6 @@
 void ALobbyGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
 {
 	Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
-
-	const FString Nickname = UGameplayStatics::ParseOption(Options, TEXT("Nickname"));
-
-	if (Nickname.IsEmpty())
-	{
-		ErrorMessage = FString(TEXT("Nickname Is Empty"));
-		return;
-	}
-
-	for (auto PS : GameState->PlayerArray)
-	{
-		ALobbyPlayerState* MyPS = Cast<ALobbyPlayerState>(PS);
-		if (IsValid(MyPS))
-		{
-			if (MyPS->UserNickname.Equals(Nickname))
-			{
-				ErrorMessage = FString(TEXT("Nickname Is Duplicated"));
-				return;
-			}
-		}
-	}
 }
 
 APlayerController* ALobbyGameMode::Login(UPlayer* NewPlayer, ENetRole InRemoteRole, const FString& Portal,

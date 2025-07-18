@@ -9,6 +9,8 @@
 #include "Components/Button.h"
 #include "Components/ListView.h"
 #include "Components/TextBlock.h"
+#include "../Network/NetworkGameInstance.h"
+#include "Kismet/GameplayStatics.h"
 #include "Http.h"
 
 void ULobbyWidgetBase::NativeConstruct()
@@ -34,15 +36,10 @@ void ULobbyWidgetBase::NativeConstruct()
 			StartGameButton->SetVisibility(ESlateVisibility::Collapsed);
 		}
 	}
-	ALobbyGameState* LGS = GetWorld()->GetGameState<ALobbyGameState>();
-	if (LGS)
+	UNetworkGameInstance* GI = GetGameInstance<UNetworkGameInstance>();
+	if (GI)
 	{
-		RefreshPlayerList(LGS->PlayerNicknameArray);
-	}
-	APlayerController* PC = GetOwningPlayer();
-	if (PC && PC->IsLocalPlayerController())
-	{
-		Cast<ALobbyPlayerController>(PC)->C2S_GetIp();
+		GI->OnSessionUpdated.AddDynamic(this, &ULobbyWidgetBase::OnSessionUpdated);
 	}
 }
 
@@ -84,10 +81,22 @@ void ULobbyWidgetBase::ClearPlayerList()
 	WidgetArray.Empty();
 }
 
-void ULobbyWidgetBase::RefreshPlayerList(const TArray<FString>& InArray)
+void ULobbyWidgetBase::OnSessionUpdated(const TArray<FString>& PlayerNicknames, const FString& HostIP)
 {
-	for (auto Nickname : InArray)
+	UE_LOG(LogTemp, Log, TEXT("LobbyWidget: 세션 정보 업데이트 수신. UI 새로고침."));
+
+	// 1. 기존 목록을 모두 지웁니다.
+	ClearPlayerList();
+
+	// 2. 새로 받은 닉네임 목록으로 리스트를 다시 채웁니다.
+	for (const FString& Nickname : PlayerNicknames)
 	{
 		AddPlayerList(Nickname);
+	}
+
+	// 3. 호스트 IP 주소 텍스트를 업데이트합니다.
+	if (IpAddressTextBlock)
+	{
+		IpAddressTextBlock->SetText(FText::FromString(HostIP));
 	}
 }
